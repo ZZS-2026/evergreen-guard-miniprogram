@@ -155,12 +155,29 @@ function summarizeAlert(text) {
 // ---------------- 方言纠错 ----------------
 // 通用语音识别可能把方言听成同音错字，再用模型结合候选还原原话（对齐 H5 repairDialectSpeech）。
 var DIALECT_SYSTEM =
-  '你是方言语音识别的纠错助手。说话的是讲方言的老人，通用识别结果可能有同音错字甚至完全听错。' +
-  '请结合候选句子，还原老人真正说的那句话。只输出还原后的这一句（不超过20个字），不要解释、不要引号、不要加“老人说”之类的字样；如果候选已经通顺，就原样输出最快那条。';
+  '你是语音识别纠错助手。只把识别结果里明确的同音错字、近音字改回正确汉字；必须保留原句的句式和意思，' +
+  '不得整句替换、不得根据语境猜测情绪或意图、不得增删主语或称呼。若原句已经通顺，原样输出。' +
+  '只输出还原后的这一句（不超过20个字），不要解释、不要引号、不要加“老人说”之类的字样。';
+
+// 统计两个中文句子共有的不同汉字数（用于判断纠错是否跑偏）
+function commonHan(a, b) {
+  var setA = {};
+  var listA = String(a || '').match(/[\u4e00-\u9fa5]/g) || [];
+  var listB = String(b || '').match(/[\u4e00-\u9fa5]/g) || [];
+  listA.forEach(function (ch) { setA[ch] = true; });
+  var n = 0;
+  var seen = {};
+  listB.forEach(function (ch) { if (setA[ch] && !seen[ch]) { seen[ch] = true; n += 1; } });
+  return n;
+}
 
 function repairDialectSpeech(raw, candidates) {
   var t = String(raw || '').trim();
-  if (!t || !available()) return Promise.resolve(t);
+  if (!t) return Promise.resolve(t);
+  // 短句日常口语（≤8 个汉字/字母数字）不再走模型纠错，避免模型脑补成另一句；直接保留原始转写
+  var tLen = t.replace(/[^\u4e00-\u9fa5a-zA-Z0-9]/g, '').length;
+  if (tLen <= 8) return Promise.resolve(t);
+  if (!available()) return Promise.resolve(t);
   var cand = Array.isArray(candidates) ? candidates.filter(Boolean) : [];
   var prompt = '通用识别结果：' + t + (cand.length ? '\n候选：' + cand.join('\n') : '');
   var messages = [
@@ -174,6 +191,9 @@ function repairDialectSpeech(raw, candidates) {
         .replace(/\s+/g, '');
       if (!fixed || fixed.length > 40) return t;
       if (!/[\u4e00-\u9fa5]/.test(fixed)) return t;
+      // 护栏：纠错结果与原句长度差过大，或没有一个共有汉字，说明模型跑偏，回退原文
+      if (Math.abs(fixed.length - t.length) >= 3) return t;
+      if (commonHan(t, fixed) === 0) return t;
       return fixed;
     })
     .catch(function () { return t; });
@@ -278,11 +298,18 @@ function recognize(bufOrPath, cuid) {
         var ev;
         try { ev = JSON.parse(msg.data); } catch (e) { return; }
         if (ev.type === 'session.created') {
-          // 下发转写指令（普通话 / 方言原样保留，不翻译、不输出英文）
+          // 下发转写指令（普通话 / 方言原样保留，不翻译、不输出英文）；并显式声明音频格式 16k/16bit/单声道
           socket.send({
             data: JSON.stringify({
               type: 'session.update',
-              session: { model: 'spark-audio', instructions: ASR_INSTRUCTIONS, input_audio_format: 'raw' }
+              session: {
+                model: 'spark-audio',
+                instructions: ASR_INSTRUCTIONS,
+                input_audio_format: 'raw',
+                sample_rate: 16000,
+                channels: 1,
+                bit_depth: 16
+              }
             })
           });
         } else if (ev.type === 'session.updated') {
@@ -310,9 +337,15 @@ function recognize(bufOrPath, cuid) {
         else fail(new Error('识别超时'));
       }, 15000);
     });
-  }).then(function (text) {
-    // 老人方言识别结果再过一遍模型纠错（在线可用时）
-    return repairDialectSpeech(text, []);
+  }).then(function (raw) {
+    // 原始 ASR 转写先落日志，便于区分是音频/引擎听岔，还是后续纠错改坏
+    var rawText = String(raw || '').trim();
+    var secs = (audioBuf.byteLength / 32000).toFixed(2);
+    console.log('[asr] 原始转写:', rawText, '| 音频字节:', audioBuf.byteLength, '| 约', secs + 's');
+    return repairDialectSpeech(rawText, []).then(function (fixed) {
+      console.log('[asr] 纠错后:', fixed);
+      return fixed;
+    });
   });
 }
 
