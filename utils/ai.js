@@ -183,8 +183,13 @@ function repairDialectSpeech(raw, candidates) {
 
 // ---------------- 语音识别 ASR ----------------
 // 星火 Spark-Audio-1.0 实时 WebSocket 事件流：
-// 建连 -> 分片 append 音频(base64，每片 32000 字节) -> commit 触发推理 -> 收 response.text.done。
+// 建连 -> session.update 设定转写指令 -> 分片 append 音频(裸 PCM, 每片 32000 字节) -> commit -> 收 response.text.done。
 // 音频要求 16kHz / 16bit / 单声道 pcm/wav；鉴权 Bearer 与聊天同一把 APIKey。
+
+// 转写指令：保留普通话 / 方言原话，不翻译、不输出英文、不总结解释。
+var ASR_INSTRUCTIONS =
+  '你是语音转写助手。请把听到的音频原样转写成文字：说普通话就写普通话，说方言就保留方言原话，' +
+  '不要翻译、不要改成英文、不要总结、不要解释、不要添加称呼或问候语，只输出转写出的那一句口语原文。';
 
 function readArrayBuffer(fp) {
   return new Promise(function (resolve, reject) {
@@ -267,14 +272,22 @@ function recognize(bufOrPath, cuid) {
       });
 
       socket.onOpen(function () {
-        // 兜底：若 session.created 迟迟不下发，也在短暂延迟后发送
-        setTimeout(function () { if (!ready) sendAudio(); }, 300);
+        // 兜底：若 session 事件迟迟不下发，也在短暂延迟后发送音频
+        setTimeout(function () { if (!ready) sendAudio(); }, 500);
       });
 
       socket.onMessage(function (msg) {
         var ev;
         try { ev = JSON.parse(msg.data); } catch (e) { return; }
-        if (ev.type === 'session.created' || ev.type === 'session.updated') {
+        if (ev.type === 'session.created') {
+          // 下发转写指令（普通话 / 方言原样保留，不翻译、不输出英文）
+          socket.send({
+            data: JSON.stringify({
+              type: 'session.update',
+              session: { model: 'spark-audio', instructions: ASR_INSTRUCTIONS, input_audio_format: 'raw' }
+            })
+          });
+        } else if (ev.type === 'session.updated') {
           ready = true;
           sendAudio();
         } else if (ev.type === 'response.text.delta') {
