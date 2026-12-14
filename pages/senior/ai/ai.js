@@ -53,15 +53,19 @@ Page({
     this.recorder = rm;
     this.pcmFrames = [];
     rm.onFrameRecorded(function (res) {
-      if (res && res.frameBuffer) self.pcmFrames.push(res.frameBuffer);
+      if (res && res.frameBuffer) {
+        self.pcmFrames.push(res.frameBuffer);
+        console.log('[rec] frame bytes=', res.frameBuffer.byteLength);
+      }
     });
     rm.onStop(function () {
       // 稍等最后一帧回调到齐，再拼接识别
       setTimeout(function () { self.onRecorded(); }, 150);
     });
-    rm.onError(function () {
+    rm.onError(function (err) {
       self.setData({ recording: false });
-      wx.showToast({ title: '录音失败，请重试', icon: 'none' });
+      var msg = (err && (err.errMsg || err.message)) || '录音失败，请重试';
+      wx.showToast({ title: msg, icon: 'none' });
     });
   },
 
@@ -152,11 +156,12 @@ Page({
     this.setData({ recording: true });
     this.recorder.start({
       duration: 10000,
-      format: 'pcm',
+      format: 'PCM',
       sampleRate: 16000,
       numberOfChannels: 1,
       encodeBitRate: 24000,
-      frameSize: 1
+      frameSize: 1,
+      audioMode: 'voiceRecognition'
     });
   },
 
@@ -170,8 +175,8 @@ Page({
     var frames = this.pcmFrames || [];
     var total = 0;
     frames.forEach(function (f) { total += f.byteLength; });
-    if (total < 1600) {
-      wx.showToast({ title: '录音太短，请靠近再说一次', icon: 'none' });
+    if (frames.length === 0 || total < 1600) {
+      wx.showToast({ title: frames.length === 0 ? '没录到声音，检查麦克风权限' : '录音太短，请靠近再说一次', icon: 'none' });
       return;
     }
     var buf = new ArrayBuffer(total);
