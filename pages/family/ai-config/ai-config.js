@@ -31,12 +31,12 @@ Page({
     var key = String(this.data.key || '').trim();
     var ttsUrl = String(this.data.ttsUrl || '').trim();
     try {
-      wx.setStorageSync('cg_gw', base);
-      wx.setStorageSync('cg_key', key);
-      wx.setStorageSync('cg_tts', ttsUrl);
+      if (base) wx.setStorageSync('cg_gw', base); else wx.removeStorageSync('cg_gw');
+      if (key) wx.setStorageSync('cg_key', key); else wx.removeStorageSync('cg_key');
+      if (ttsUrl) wx.setStorageSync('cg_tts', ttsUrl); else wx.removeStorageSync('cg_tts');
     } catch (e) {}
     this.refresh();
-    wx.showToast({ title: base && key ? '已保存，在线能力已开启' : '已保存（当前为离线兜底）', icon: 'none' });
+    wx.showToast({ title: '已保存', icon: 'none' });
   },
 
   clear: function () {

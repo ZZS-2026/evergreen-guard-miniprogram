@@ -93,11 +93,11 @@ evergreen-guard-miniprogram/
 
 **如何配置在线模型**
 
-入口：家属端「我的 → 语音与 AI 网关」，或直接打开页面 `pages/family/ai-config/ai-config`。
+接口由开发者在 `utils/ai.config.js` 内置默认值（`DEFAULT_BASE` / `DEFAULT_KEY`），终端用户无需填写；配置页仅用于调试或覆盖（本地缓存 `cg_gw` / `cg_key` / `cg_tts`，留空即回退默认）。
 
-1. 在配置页填写并保存（写入本地缓存 `cg_gw` / `cg_key` / `cg_tts`）：
-   - 网关地址 `cg_gw`：留空即用默认星火 MASS 公开端点 `https://maas-api.cn-huabei-1.xf-yun.com`。
-   - 密钥 `cg_key`：星火 APIKey（`ak-...`），聊天与语音识别共用，鉴权头 `Authorization: Bearer <APIKey>`。
+1. 内置默认：
+   - 网关地址 `DEFAULT_BASE`：星火 MASS 公开端点 `https://maas-api.cn-huabei-1.xf-yun.com`。
+   - 密钥 `DEFAULT_KEY`：星火 APIKey（`ak-...`），聊天与语音识别共用，鉴权头 `Authorization: Bearer <APIKey>`。
    - TTS 接口 `cg_tts`（可选）：返回音频文件的播报地址；不填则只展示文字。
 2. 模型预设在 `utils/ai.config.js` 的 `PRESETS`：聊天端点 `/v2/chat/completions`、模型 `spark-x2.6-1.7b`；ASR 地址为常量 `ASR_WS`。
 3. 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」，把用到的域名加入：

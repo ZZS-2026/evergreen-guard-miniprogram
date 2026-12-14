@@ -4,16 +4,16 @@
       <text style="font-size:30rpx">🤖 在线模型网关</text>
       <text class="pill {{online ? 'pill-green' : 'pill-gray'}}">{{online ? '已接入在线' : '离线兜底'}}</text>
     </view>
-    <view class="note" style="margin:12rpx 0 0">填写网关地址与密钥后，科普问答、AI 小助手、客服、周报点评、提醒改写、语音识别走在线模型；留空则全部使用本地规则文案，页面不报错。</view>
+    <view class="note" style="margin:12rpx 0 0">接口已由开发者内置，普通用户无需填写；下面仅用于调试或更换地址 / 密钥。未配置时问答、小助手、客服、周报、提醒、语音识别走内置在线能力。</view>
 
     <view class="form-grid" style="margin-top:20rpx">
       <view class="form-item">
         <label>网关地址 / 接口 BaseURL</label>
-        <input class="field" placeholder="默认讯飞星辰 MASS 端点，一般留空即可" value="{{base}}" data-key="base" bindinput="onInput" />
+        <input class="field" placeholder="留空即用默认星火端点" value="{{base}}" data-key="base" bindinput="onInput" />
       </view>
       <view class="form-item">
         <label>密钥 API Key</label>
-        <input class="field" password placeholder="填星火 APIKey（ak-...），聊天与语音识别共用" value="{{key}}" data-key="key" bindinput="onInput" />
+        <input class="field" password placeholder="留空即用内置默认 Key；更换时填星火 APIKey" value="{{key}}" data-key="key" bindinput="onInput" />
       </view>
       <view class="form-item span2">
         <label>语音播报 TTS 接口（可选）</label>

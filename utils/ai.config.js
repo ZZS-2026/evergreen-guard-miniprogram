@@ -1,11 +1,11 @@
 // ============================================================
 // 在线模型配置（对应 H5 的 cg_gw / cg_key / postAI）
 // 说明：
-// 1) 网关地址存本地缓存 cg_gw，密钥存 cg_key；可在「我的 → 语音与 AI 网关设置」里填写。
-// 2) 留空时 available() 为 false，全部自动走本地规则兜底，页面不会报错。
+// 1) 网关地址 / 密钥可存本地缓存 cg_gw / cg_key；未填则回退下面的开发者内置默认值，终端用户无需操作。
+// 2) 内置默认 Key 存在时 available() 为 true；只有默认值也缺失时才走本地规则兜底。
 // 3) 真机/预览前，必须在小程序后台「开发管理 - 开发设置 - 服务器域名」里
 //    把 https 域名加入 request，语音识别 wss 域名加入 wss 合法域名。
-// 4) 聊天为星火星辰 MASS（OpenAI 兼容），语音识别为 Spark-Audio-1.0 WebSocket，Bearer 同一把 APIKey。
+// 4) 聊天为星火 MASS（OpenAI 兼容），语音识别为 Spark-Audio-1.0 WebSocket，Bearer 同一把 APIKey。
 // ============================================================
 
 function saved(key) {
@@ -23,9 +23,13 @@ function getBase() {
   return b || DEFAULT_BASE;
 }
 
-// 密钥
+// 开发者在此填一次 APIKey；终端用户无需填写。
+// 注意：仓库公开时 Key 会随代码可见，竞赛演示可临时使用；正式上线务必改为云函数 / 后端中转，不要把 Key 留在客户端。
+var DEFAULT_KEY = 'ak-oycuisvzrCCoMEx1A7jhwqI7HI06Zy69';
+
+// 密钥：本地缓存优先，未填则回退开发者内置默认 Key
 function getKey() {
-  return saved('cg_key');
+  return saved('cg_key') || DEFAULT_KEY;
 }
 
 // TTS 音频接口（返回音频文件）；为空则不做云端播报
