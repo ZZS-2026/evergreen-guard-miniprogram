@@ -162,8 +162,10 @@ Page({
         self.setData({ input: text });
         wx.showToast({ title: '已识别，可发送', icon: 'none' });
       })
-      .catch(function () {
-        wx.showToast({ title: '没听清，请再说一次', icon: 'none' });
+      .catch(function (err) {
+        var msg = (err && err.message) ? err.message : '没听清，请再说一次';
+        if (msg === 'offline') msg = '未配置在线密钥，请先在设置填写';
+        wx.showToast({ title: msg, icon: 'none' });
       });
   },
 

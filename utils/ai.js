@@ -201,12 +201,20 @@ function recognize(filePath, cuid) {
   var key = cfg.getKey();
 
   return readArrayBuffer(filePath).then(function (buf) {
-    if (!buf || buf.byteLength < 44) {
-      return Promise.reject(new Error('录音为空'));
+    if (!buf || buf.byteLength < 44) return Promise.reject(new Error('录音为空'));
+
+    // 去掉标准 WAV 头（44 字节），上传裸 PCM；识别要求 16kHz / 16bit / 单声道
+    var audioBuf = buf;
+    var u8 = new Uint8Array(buf);
+    if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46) {
+      audioBuf = buf.slice(44);
     }
+
     return new Promise(function (resolve, reject) {
       var socket = null;
       var done = false;
+      var ready = false;
+      var sent = false;
       var fullText = '';
       var timer = null;
 
@@ -225,16 +233,33 @@ function recognize(filePath, cuid) {
         resolve(text);
       };
 
-      // 按 32000 字节切片，逐片转 base64
       var CHUNK = 32000;
-      var total = buf.byteLength;
+      var total = audioBuf.byteLength;
       var slices = [];
       var off = 0;
       while (off < total) {
         var end = Math.min(off + CHUNK, total);
-        slices.push(wx.arrayBufferToBase64(buf.slice(off, end)));
+        slices.push(wx.arrayBufferToBase64(audioBuf.slice(off, end)));
         off = end;
       }
+
+      var sendAudio = function () {
+        if (sent || done) return;
+        sent = true;
+        var i = 0;
+        var next = function () {
+          if (done) return;
+          if (i >= slices.length) {
+            socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.commit' }) });
+            return;
+          }
+          socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.append', audio: slices[i] }) });
+          i += 1;
+          if (i < slices.length) setTimeout(next, 40);
+          else next();
+        };
+        next();
+      };
 
       socket = wx.connectSocket({
         url: cfg.ASR_WS,
@@ -243,37 +268,37 @@ function recognize(filePath, cuid) {
       });
 
       socket.onOpen(function () {
-        var i = 0;
-        var sendNext = function () {
-          if (done) return;
-          if (i >= slices.length) {
-            socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.commit' }) });
-            return;
-          }
-          socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.append', audio: slices[i] }) });
-          i += 1;
-          if (i < slices.length) setTimeout(sendNext, 40);
-          else sendNext();
-        };
-        sendNext();
+        // 兜底：若 session.created 迟迟不下发，也在短暂延迟后发送
+        setTimeout(function () { if (!ready) sendAudio(); }, 300);
       });
 
       socket.onMessage(function (msg) {
         var ev;
         try { ev = JSON.parse(msg.data); } catch (e) { return; }
-        if (ev.type === 'response.text.delta') {
+        if (ev.type === 'session.created' || ev.type === 'session.updated') {
+          ready = true;
+          sendAudio();
+        } else if (ev.type === 'response.text.delta') {
           fullText += ev.delta || '';
         } else if (ev.type === 'response.text.done') {
           succeed(String(ev.text || fullText || '').trim());
+        } else if (ev.type === 'response.done') {
+          if (fullText) succeed(fullText.trim());
         } else if (ev.type === 'error') {
           fail(new Error((ev.error && ev.error.message) || '识别失败'));
         }
       });
 
       socket.onError(function (e) { fail(e || new Error('语音识别失败')); });
-      socket.onClose(function () { if (!done) fail(new Error('语音连接已断开')); });
+      socket.onClose(function () {
+        if (fullText) succeed(fullText.trim());
+        else if (!done) fail(new Error('语音连接已断开'));
+      });
 
-      timer = setTimeout(function () { fail(new Error('识别超时')); }, 15000);
+      timer = setTimeout(function () {
+        if (fullText) succeed(fullText.trim());
+        else fail(new Error('识别超时'));
+      }, 15000);
     });
   }).then(function (text) {
     // 老人方言识别结果再过一遍模型纠错（在线可用时）
