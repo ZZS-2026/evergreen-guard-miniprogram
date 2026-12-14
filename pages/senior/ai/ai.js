@@ -55,7 +55,10 @@ Page({
     rm.onFrameRecorded(function (res) {
       if (res && res.frameBuffer) self.pcmFrames.push(res.frameBuffer);
     });
-    rm.onStop(function () { self.onRecorded(); });
+    rm.onStop(function () {
+      // 稍等最后一帧回调到齐，再拼接识别
+      setTimeout(function () { self.onRecorded(); }, 150);
+    });
     rm.onError(function () {
       self.setData({ recording: false });
       wx.showToast({ title: '录音失败，请重试', icon: 'none' });
@@ -182,8 +185,13 @@ Page({
     var cuid = s ? String(s.device || '').slice(0, 60) : 'senior-app';
     ai.recognize(buf, cuid)
       .then(function (text) {
-        self.setData({ input: text });
-        wx.showToast({ title: '已识别，可发送', icon: 'none' });
+        text = String(text || '').trim();
+        if (!text) {
+          wx.showToast({ title: '没听清，请再说一次', icon: 'none' });
+          return;
+        }
+        // 识别成功后自动发问，无需再点发送
+        self.ask(text);
       })
       .catch(function (err) {
         var msg = (err && err.message) ? err.message : '没听清，请再说一次';
