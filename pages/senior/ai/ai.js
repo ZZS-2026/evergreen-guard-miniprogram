@@ -59,8 +59,8 @@ Page({
       }
     });
     rm.onStop(function () {
-      // 稍等最后一帧回调到齐，再拼接识别
-      setTimeout(function () { self.onRecorded(); }, 150);
+      // 稍等最后一帧回调到齐，再拼接识别（真机尾帧可能偏慢，留 280ms）
+      setTimeout(function () { self.onRecorded(); }, 280);
     });
     rm.onError(function (err) {
       self.setData({ recording: false });
@@ -200,8 +200,14 @@ Page({
       })
       .catch(function (err) {
         var msg = (err && err.message) ? err.message : '没听清，请再说一次';
-        if (msg === 'offline') msg = '未配置在线密钥，请先在设置填写';
-        wx.showToast({ title: msg, icon: 'none' });
+        if (msg === 'offline') {
+          msg = '未配置在线密钥，请先在设置填写';
+        } else if (err && (err.code === 'network' || /domain|fail|socket|断开|连接失败/i.test(msg))) {
+          msg = '语音连不上：请检查网络，并在小程序后台把 tokens.xf-yun.com 加入 wss 合法域名';
+        } else if (err && err.code === 'timeout') {
+          msg = '识别超时，靠近手机再说一次';
+        }
+        wx.showToast({ title: msg, icon: 'none', duration: 2600 });
       });
   },
 

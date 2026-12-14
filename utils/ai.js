@@ -240,11 +240,13 @@ function recognize(bufOrPath, cuid) {
       var fullText = '';
       var timer = null;
 
-      var fail = function (err) {
+      var fail = function (err, code) {
         if (done) return;
         done = true;
         if (timer) clearTimeout(timer);
         try { if (socket) socket.close(); } catch (e) {}
+        if (err && code) err.code = code;
+        console.log('[asr] 失败:', code, '|', (err && (err.errMsg || err.message)));
         reject(err || new Error('识别失败'));
       };
       var succeed = function (text) {
@@ -286,7 +288,7 @@ function recognize(bufOrPath, cuid) {
       socket = wx.connectSocket({
         url: cfg.ASR_WS,
         header: { Authorization: 'Bearer ' + key },
-        fail: function (e) { fail(e || new Error('语音连接失败')); }
+        fail: function (e) { fail(e || new Error('语音连接失败'), 'network'); }
       });
 
       socket.onOpen(function () {
@@ -322,19 +324,19 @@ function recognize(bufOrPath, cuid) {
         } else if (ev.type === 'response.done') {
           if (fullText) succeed(fullText.trim());
         } else if (ev.type === 'error') {
-          fail(new Error((ev.error && ev.error.message) || '识别失败'));
+          fail(new Error((ev.error && ev.error.message) || '识别失败'), 'asr');
         }
       });
 
-      socket.onError(function (e) { fail(e || new Error('语音识别失败')); });
+      socket.onError(function (e) { fail(e || new Error('语音识别失败'), 'network'); });
       socket.onClose(function () {
         if (fullText) succeed(fullText.trim());
-        else if (!done) fail(new Error('语音连接已断开'));
+        else if (!done) fail(new Error('语音连接已断开'), 'network');
       });
 
       timer = setTimeout(function () {
         if (fullText) succeed(fullText.trim());
-        else fail(new Error('识别超时'));
+        else fail(new Error('识别超时，请靠近再说一次'), 'timeout');
       }, 15000);
     });
   }).then(function (raw) {
