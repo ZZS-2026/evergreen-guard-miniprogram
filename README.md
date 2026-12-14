@@ -82,13 +82,13 @@ evergreen-guard-miniprogram/
 
 | 能力 | 对应页面 | 在线接口 | 离线兜底 |
 |---|---|---|---|
-| 养老科普问答 | `family/science` | `POST /minimax-m3`（MiniMax-M3.1-Flash） | 本地关键词规则文案 |
-| 老人 AI 小助手 | `senior/ai` | 先 `POST /spark-chat`（星火），失败降级 `/minimax-m3`；返回 `reply/level/emotion/auto` | 本地规则 + 本地情绪分级 |
-| 社区/家属客服 | `community/service` | `POST /minimax-m3`，带最近 4 轮上下文；医疗类问题固定回复 | 本地 FAQ 规则 |
+| 养老科普问答 | `family/science` | 星火 MASS `POST /v2/chat/completions`（模型 spark-x2.6-1.7b） | 本地关键词规则文案 |
+| 老人 AI 小助手 | `senior/ai` | 星火 MASS 聊天；返回 `reply/level/emotion/auto`，回复再过方言纠错 | 本地规则 + 本地情绪分级 |
+| 社区/家属客服 | `community/service` | 星火 MASS 聊天，带最近 4 轮上下文；医疗类问题固定回复 | 本地 FAQ 规则 |
 | AI 周报点评 | `family/week` | 基于本地统计生成一段家属可读小结 | 本地分级与建议 |
 | 提醒改写老人版 | `family/reminder` | 把提醒浓缩成老人一听就懂的短句（≤30 字） | 保留原文 |
 | 预警摘要 | `senior/ai` 告知家人时 | 把老人方言长口语浓缩成一句家属看得懂的话（≤40 字） | 回退原话 |
-| 语音识别 ASR | `senior/ai`、`community/service` | 先上传 `POST /api/spark-asr`（二进制），失败退回 `POST /api/asr`（base64 JSON），通用结果再过模型方言纠错 | 提示没听清，可打字 |
+| 语音识别 ASR | `senior/ai`、`community/service` | 星火 Spark-Audio-1.0 实时 WebSocket（`wss://tokens.xf-yun.com/omni/v1/realtime`）：分片上传音频 → commit → 收文本，结果再过模型方言纠错 | 提示没听清，可打字 |
 | 语音播报 TTS | `senior/ai` 回复后 | 配置 `TTS_URL` 后把文本经 `text=` 查询参数上送，下载音频用 `InnerAudioContext` 播放 | 提示需在线环境，不伪造声音 |
 
 **如何配置在线模型**
@@ -96,20 +96,20 @@ evergreen-guard-miniprogram/
 入口：家属端「我的 → 语音与 AI 网关」，或直接打开页面 `pages/family/ai-config/ai-config`。
 
 1. 在配置页填写并保存（写入本地缓存 `cg_gw` / `cg_key` / `cg_tts`）：
-   - 网关地址 `cg_gw`：网关域名或开放平台完整接口地址（留空则全程离线兜底）。
-   - 密钥 `cg_key`：对应密钥。网关同时带 `apikey` 与 `Authorization: Bearer` 两个头。
+   - 网关地址 `cg_gw`：留空即用默认星火 MASS 公开端点 `https://maas-api.cn-huabei-1.xf-yun.com`。
+   - 密钥 `cg_key`：星火 APIKey（`ak-...`），聊天与语音识别共用，鉴权头 `Authorization: Bearer <APIKey>`。
    - TTS 接口 `cg_tts`（可选）：返回音频文件的播报地址；不填则只展示文字。
-2. 模型预设在 `utils/ai.config.js` 的 `PRESETS`：默认 MiniMax 主用（`/minimax-m3`）、星火降级（`/spark-chat`）；接通义千问时把这里的 `path` / `model` 换成 DashScope 兼容模式对应值即可。
-3. 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」，把网关域名加入：
-   - `request 合法域名`（聊天接口）
-   - `uploadFile 合法域名`（ASR 录音上传）
-   - `downloadFile 合法域名`（TTS 音频下载）
+2. 模型预设在 `utils/ai.config.js` 的 `PRESETS`：聊天端点 `/v2/chat/completions`、模型 `spark-x2.6-1.7b`；ASR 地址为常量 `ASR_WS`。
+3. 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」，把用到的域名加入：
+   - `request 合法域名`：聊天接口 `maas-api.cn-huabei-1.xf-yun.com`
+   - `wss 合法域名`：语音识别 `tokens.xf-yun.com`
+   - `downloadFile 合法域名`（仅配置了 TTS 时需要）
 4. 本地模拟器调试可在工具「详情 → 本地设置」勾选「不校验合法域名」（工程 `project.config.json` 已设 `urlCheck: false`）。
 
 **已知限制（与 H5 的环境差异）**
 
 - H5 播报用浏览器本机 `speechSynthesis`，没有云端合成端点；小程序无此 API，TTS 必须由后端返回音频文件，否则只保留调用位与文字提示。
-- 小程序 `RecorderManager` 默认输出 mp3/aac，而后端 ASR 若只收 16kHz PCM WAV，需要后端做格式适配。
+- `RecorderManager` 已按 16kHz / 16bit / 单声道 WAV 录制，匹配 Spark-Audio-1.0 的音频要求；识别结果会再经模型做一次方言纠错。
 - 密钥目前写在小程序包内，仅适合竞赛演示；正式上线应改为云函数 / 自有后端中转，Key 不放客户端。
 - 派单费用、周报分级、提醒/服药/饮食统计均在本地按 H5 相同规则计算。
 

@@ -11,12 +11,11 @@ function available() {
   return !!cfg.getBase() && !!cfg.getKey();
 }
 
-// 鉴权头：H5 网关同时带 apikey 与 Authorization: Bearer
+// 鉴权头：星火 MASS 为 Bearer 鉴权（OpenAI 兼容）
 function headers(extra) {
   var h = Object.assign({ 'Content-Type': 'application/json' }, extra || {});
   var key = cfg.getKey();
   if (key) {
-    h.apikey = key;
     h.Authorization = 'Bearer ' + key;
   }
   return h;
@@ -183,29 +182,15 @@ function repairDialectSpeech(raw, candidates) {
 }
 
 // ---------------- 语音识别 ASR ----------------
-// 先星火二进制 /api/spark-asr，失败退回通用 /api/asr（base64 JSON），通用结果再过方言纠错。
-// 注意：小程序 RecorderManager 默认输出 mp3/aac；若后端只收 16kHz PCM WAV，需要后端做格式适配。
-function parseAsrData(d) {
-  try { return typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { return null; }
-}
-function asrErrOf(d) {
-  var e = new Error((d && d.err_msg) || '识别失败');
-  e.data = d;
-  return e;
-}
-function readBase64(fp) {
+// 星火 Spark-Audio-1.0 实时 WebSocket 事件流：
+// 建连 -> 分片 append 音频(base64，每片 32000 字节) -> commit 触发推理 -> 收 response.text.done。
+// 音频要求 16kHz / 16bit / 单声道 pcm/wav；鉴权 Bearer 与聊天同一把 APIKey。
+
+function readArrayBuffer(fp) {
   return new Promise(function (resolve, reject) {
-    var fs = wx.getFileSystemManager();
-    fs.readFile({
+    wx.getFileSystemManager().readFile({
       filePath: fp,
-      encoding: 'base64',
-      success: function (r) {
-        fs.stat({
-          filePath: fp,
-          success: function (st) { resolve({ base64: r.data, size: st.stats.size }); },
-          fail: function () { resolve({ base64: r.data, size: 0 }); }
-        });
-      },
+      success: function (r) { resolve(r.data); },
       fail: reject
     });
   });
@@ -213,58 +198,87 @@ function readBase64(fp) {
 
 function recognize(filePath, cuid) {
   if (!available()) return Promise.reject(new Error('offline'));
-  var device = cuid || 'senior-app';
+  var key = cfg.getKey();
 
-  // 路径一：星火二进制上传
-  function viaSpark() {
+  return readArrayBuffer(filePath).then(function (buf) {
+    if (!buf || buf.byteLength < 44) {
+      return Promise.reject(new Error('录音为空'));
+    }
     return new Promise(function (resolve, reject) {
-      wx.uploadFile({
-        url: cfg.getBase() + cfg.ASR_PATHS.spark,
-        filePath: filePath,
-        name: 'file',
-        header: headers(),
-        formData: { cuid: device },
-        timeout: 15000,
-        success: function (res) {
-          var data = parseAsrData(res.data);
-          if (data && data.err_no === 0 && data.result && String(data.result[0] || '').trim()) {
-            resolve(String(data.result[0]).trim());
-          } else {
-            reject(asrErrOf(data));
+      var socket = null;
+      var done = false;
+      var fullText = '';
+      var timer = null;
+
+      var fail = function (err) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        try { if (socket) socket.close(); } catch (e) {}
+        reject(err || new Error('识别失败'));
+      };
+      var succeed = function (text) {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        try { if (socket) socket.close(); } catch (e) {}
+        resolve(text);
+      };
+
+      // 按 32000 字节切片，逐片转 base64
+      var CHUNK = 32000;
+      var total = buf.byteLength;
+      var slices = [];
+      var off = 0;
+      while (off < total) {
+        var end = Math.min(off + CHUNK, total);
+        slices.push(wx.arrayBufferToBase64(buf.slice(off, end)));
+        off = end;
+      }
+
+      socket = wx.connectSocket({
+        url: cfg.ASR_WS,
+        header: { Authorization: 'Bearer ' + key },
+        fail: function (e) { fail(e || new Error('语音连接失败')); }
+      });
+
+      socket.onOpen(function () {
+        var i = 0;
+        var sendNext = function () {
+          if (done) return;
+          if (i >= slices.length) {
+            socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.commit' }) });
+            return;
           }
-        },
-        fail: function (err) { reject(err || new Error('语音上传失败')); }
+          socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.append', audio: slices[i] }) });
+          i += 1;
+          if (i < slices.length) setTimeout(sendNext, 40);
+          else sendNext();
+        };
+        sendNext();
       });
-    });
-  }
 
-  // 路径二：通用识别（base64 JSON），结果再过方言纠错
-  function viaGeneric() {
-    return readBase64(filePath).then(function (b64) {
-      return new Promise(function (resolve, reject) {
-        wx.request({
-          url: cfg.getBase() + cfg.ASR_PATHS.generic,
-          method: 'POST',
-          header: headers(),
-          data: { speech: b64.base64, len: b64.size, format: 'wav', rate: 16000, cuid: device },
-          timeout: 15000,
-          success: function (res) {
-            var data = res && res.data;
-            if (data && data.err_no === 0 && data.result && String(data.result[0] || '').trim()) {
-              var raw = String(data.result[0] || '');
-              var cands = data.candidates || [];
-              repairDialectSpeech(raw, cands).then(resolve);
-            } else {
-              reject(asrErrOf(data));
-            }
-          },
-          fail: function (err) { reject(err || new Error('语音识别失败')); }
-        });
+      socket.onMessage(function (msg) {
+        var ev;
+        try { ev = JSON.parse(msg.data); } catch (e) { return; }
+        if (ev.type === 'response.text.delta') {
+          fullText += ev.delta || '';
+        } else if (ev.type === 'response.text.done') {
+          succeed(String(ev.text || fullText || '').trim());
+        } else if (ev.type === 'error') {
+          fail(new Error((ev.error && ev.error.message) || '识别失败'));
+        }
       });
-    });
-  }
 
-  return viaSpark().catch(function () { return viaGeneric(); });
+      socket.onError(function (e) { fail(e || new Error('语音识别失败')); });
+      socket.onClose(function () { if (!done) fail(new Error('语音连接已断开')); });
+
+      timer = setTimeout(function () { fail(new Error('识别超时')); }, 15000);
+    });
+  }).then(function (text) {
+    // 老人方言识别结果再过一遍模型纠错（在线可用时）
+    return repairDialectSpeech(text, []);
+  });
 }
 
 // ---------------- 语音播报 TTS ----------------
