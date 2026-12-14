@@ -82,9 +82,9 @@ evergreen-guard-miniprogram/
 
 | 能力 | 对应页面 | 在线接口 | 离线兜底 |
 |---|---|---|---|
-| 养老科普问答 | `family/science` | 星火 MASS `POST /v2/chat/completions`（模型 spark-x2.6-1.7b） | 本地关键词规则文案 |
-| 老人 AI 小助手 | `senior/ai` | 星火 MASS 聊天；返回 `reply/level/emotion/auto`，回复再过方言纠错 | 本地规则 + 本地情绪分级 |
-| 社区/家属客服 | `community/service` | 星火 MASS 聊天，带最近 4 轮上下文；医疗类问题固定回复 | 本地 FAQ 规则 |
+| 养老科普问答 | `family/science` | 智谱 GLM-4.7-Flash / 硅基流动 Qwen2.5-7B（免费，主备降级） | 本地关键词规则文案 |
+| 老人 AI 小助手 | `senior/ai` | 聊天大模型；返回 `reply/level/emotion/auto`，回复再过方言纠错 | 本地规则 + 本地情绪分级 |
+| 社区/家属客服 | `community/service` | 聊天大模型，带最近 4 轮上下文；医疗类问题固定回复 | 本地 FAQ 规则 |
 | AI 周报点评 | `family/week` | 基于本地统计生成一段家属可读小结 | 本地分级与建议 |
 | 提醒改写老人版 | `family/reminder` | 把提醒浓缩成老人一听就懂的短句（≤30 字） | 保留原文 |
 | 预警摘要 | `senior/ai` 告知家人时 | 把老人方言长口语浓缩成一句家属看得懂的话（≤40 字） | 回退原话 |
@@ -93,24 +93,26 @@ evergreen-guard-miniprogram/
 
 **如何配置在线模型**
 
-接口由开发者在 `utils/ai.config.js` 内置默认值（`DEFAULT_BASE` / `DEFAULT_KEY`），终端用户无需填写；配置页仅用于调试或覆盖（本地缓存 `cg_gw` / `cg_key` / `cg_tts`，留空即回退默认）。
+聊天大模型与语音识别的密钥由开发者在 `utils/ai.config.js` 内置默认值，终端用户无需填写；配置页仅用于调试或覆盖（本地缓存 `cg_key_zhipu` / `cg_key_silicon` / `cg_key_asr` / `cg_tts`，留空即回退默认）。
 
-1. 内置默认：
-   - 网关地址 `DEFAULT_BASE`：星火 MASS 公开端点 `https://maas-api.cn-huabei-1.xf-yun.com`。
-   - 密钥 `DEFAULT_KEY`：星火 APIKey（`ak-...`），聊天与语音识别共用，鉴权头 `Authorization: Bearer <APIKey>`。
-   - TTS 接口 `cg_tts`（可选）：返回音频文件的播报地址；不填则只展示文字。
-2. 模型预设在 `utils/ai.config.js` 的 `PRESETS`：聊天端点 `/v2/chat/completions`、模型 `spark-x2.6-1.7b`；ASR 地址为常量 `ASR_WS`。
-3. 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」，把用到的域名加入：
-   - `request 合法域名`：聊天接口 `maas-api.cn-huabei-1.xf-yun.com`
+1. 聊天大模型（OpenAI 兼容，免费，主备降级）：
+   - 主用智谱 GLM-4.7-Flash：`https://open.bigmodel.cn/api/paas/v4`，模型 `glm-4.7-flash`，鉴权 `Authorization: Bearer <API Key>`。
+   - 备用硅基流动 Qwen2.5-7B：`https://api.siliconflow.cn/v1`，模型 `Qwen/Qwen2.5-7B-Instruct`，鉴权 `Authorization: Bearer <API Key>`。
+   - 预设在 `utils/ai.config.js` 的 `CHAT_PLATFORMS`，降级顺序 `CHAT_ORDER`；某平台无 Key 时自动跳过，主用失败再试备用。
+2. 语音识别 ASR：星火 Spark-Audio-1.0 实时 WebSocket，地址常量 `ASR_WS`，凭证 `cg_key_asr`（`ak-...`），与聊天密钥分开。
+3. TTS 接口 `cg_tts`（可选）：返回音频文件的播报地址；不填则只展示文字。
+4. 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」，把用到的域名加入：
+   - `request 合法域名`：`open.bigmodel.cn`、`api.siliconflow.cn`
    - `wss 合法域名`：语音识别 `tokens.xf-yun.com`
    - `downloadFile 合法域名`（仅配置了 TTS 时需要）
-4. 本地模拟器调试可在工具「详情 → 本地设置」勾选「不校验合法域名」（工程 `project.config.json` 已设 `urlCheck: false`）。
+5. 本地模拟器调试可在工具「详情 → 本地设置」勾选「不校验合法域名」（工程 `project.config.json` 已设 `urlCheck: false`）。
 
 **已知限制（与 H5 的环境差异）**
 
 - H5 播报用浏览器本机 `speechSynthesis`，没有云端合成端点；小程序无此 API，TTS 必须由后端返回音频文件，否则只保留调用位与文字提示。
 - `RecorderManager` 以 16kHz / 16bit / 单声道 PCM 帧录制（`onFrameRecorded` 累积裸 PCM，不带 WAV 头），匹配 Spark-Audio-1.0 的 `raw` 输入要求；识别结果会再经模型做一次方言纠错。
 - 密钥目前写在小程序包内，仅适合竞赛演示；正式上线应改为云函数 / 自有后端中转，Key 不放客户端。
+- 免费模型在高峰期可能返回限流（429 / 访问量过大），此时问答自动回退本地规则兜底，不会白屏或报错；稍后重试即可。
 - 派单费用、周报分级、提醒/服药/饮食统计均在本地按 H5 相同规则计算。
 
 ## 五、本地验证状态

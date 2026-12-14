@@ -100,7 +100,7 @@ Page({
       { role: 'system', content: REWRITE_SYSTEM },
       { role: 'user', content: original }
     ];
-    ai.chat(messages, { temperature: 0.2, maxTokens: 120 })
+    ai.chat(messages, { temperature: 0.2, maxTokens: 400 })
       .then(function (res) {
         var out = String(res.content || '').trim()
           .replace(/^["'“”「」]|["'“”「」]$/g, '')

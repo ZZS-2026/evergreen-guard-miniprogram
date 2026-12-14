@@ -46,7 +46,7 @@ Page({
       { role: 'system', content: WEEK_SYSTEM },
       { role: 'user', content: facts }
     ];
-    ai.chat(messages, { temperature: 0.4, maxTokens: 300 })
+    ai.chat(messages, { temperature: 0.4, maxTokens: 500 })
       .then(function (res) {
         self.setData({ aiBusy: false, aiNote: res.content || '' });
       })

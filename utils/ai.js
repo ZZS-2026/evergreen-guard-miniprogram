@@ -6,42 +6,40 @@
 
 var cfg = require('./ai.config.js');
 
-// 是否配置了在线后端（地址 + 密钥）；未配置时不发起任何网络请求。
+// 是否有任一在线能力可用：聊天大模型或星火语音识别。
 function available() {
-  return !!cfg.getBase() && !!cfg.getKey();
+  return cfg.hasChat() || !!cfg.getAsrKey();
 }
 
-// 鉴权头：星火 MASS 为 Bearer 鉴权（OpenAI 兼容）
+// 通用头（不带鉴权）；鉴权在各平台请求里按平台 Key 单独加。
 function headers(extra) {
-  var h = Object.assign({ 'Content-Type': 'application/json' }, extra || {});
-  var key = cfg.getKey();
-  if (key) {
-    h.Authorization = 'Bearer ' + key;
-  }
-  return h;
+  return Object.assign({ 'Content-Type': 'application/json' }, extra || {});
 }
 
-// 单个模型发起一次 OpenAI 兼容对话。
+// 单个平台发起一次 OpenAI 兼容对话。
+// provider: cfg.CHAT_PLATFORMS 的 key（zhipu / silicon）
 // messages: [{role:'system'|'user'|'assistant', content:'...'}]
 // 返回 Promise<{ content: string, model: string, raw: object }>
 function requestChat(provider, messages, opts) {
   opts = opts || {};
-  var p = cfg.PRESETS[provider] || cfg.PRESETS.primary;
-  var url = cfg.joinUrl(cfg.getBase(), p.path);
+  var p = cfg.getPlatform(provider);
+  var key = cfg.getChatKey(provider);
+  if (!key) return Promise.reject(new Error('未配置 ' + p.label + ' 密钥'));
+  var url = cfg.joinUrl(p.base, p.path);
   var payload = {
     model: p.model,
     messages: messages,
     temperature: opts.temperature != null ? opts.temperature : p.temperature,
     max_tokens: opts.maxTokens || p.maxTokens
   };
-  // MiniMax 个别字段用 max_completion_tokens，这里兼容两种命名
-  payload.max_completion_tokens = payload.max_tokens;
+  // 智谱思考模型：请求关闭思维链，避免 token 被思考过程耗尽、正文为空；其他平台不带该字段。
+  if (p.thinkOff) payload.thinking = { type: 'disabled' };
 
   return new Promise(function (resolve, reject) {
     wx.request({
       url: url,
       method: 'POST',
-      header: headers(),
+      header: headers({ Authorization: 'Bearer ' + key }),
       data: payload,
       timeout: opts.timeout || 15000,
       success: function (res) {
@@ -68,10 +66,10 @@ function requestChat(provider, messages, opts) {
   });
 }
 
-// 多模型降级对话：先 primary，失败再 fallback；全部失败才 reject。
+// 多平台降级对话：按 CHAT_ORDER 主用 -> 备用；全部失败才 reject。
 // messages 需自行拼好 system / history。
 function chat(messages, opts) {
-  var order = (opts && opts.order) || ['primary', 'fallback'];
+  var order = (opts && opts.order) || cfg.CHAT_ORDER;
   var lastErr = null;
   var chain = Promise.reject(new Error('init'));
 
@@ -169,7 +167,7 @@ function repairDialectSpeech(raw, candidates) {
     { role: 'system', content: DIALECT_SYSTEM },
     { role: 'user', content: prompt }
   ];
-  return chat(messages, { temperature: 0.2, maxTokens: 120 })
+  return chat(messages, { temperature: 0.2, maxTokens: 300 })
     .then(function (res) {
       var fixed = String(res.content || '').trim()
         .replace(/^["'“”「」]|["'“”「」]$/g, '')
@@ -202,8 +200,8 @@ function readArrayBuffer(fp) {
 }
 
 function recognize(bufOrPath, cuid) {
-  if (!available()) return Promise.reject(new Error('offline'));
-  var key = cfg.getKey();
+  var key = cfg.getAsrKey();
+  if (!key) return Promise.reject(new Error('offline'));
 
   // 入参可以是裸 PCM ArrayBuffer（帧累积），也兼容旧的录音文件路径
   var readBuf = (typeof bufOrPath === 'string') ? readArrayBuffer(bufOrPath) : Promise.resolve(bufOrPath);

@@ -2,8 +2,9 @@ var cfg = require('../../../utils/ai.config.js');
 
 Page({
   data: {
-    base: '',
-    key: '',
+    zhipuKey: '',
+    siliconKey: '',
+    asrKey: '',
     ttsUrl: '',
     online: false
   },
@@ -14,10 +15,11 @@ Page({
 
   refresh: function () {
     this.setData({
-      base: cfg.getBase(),
-      key: cfg.getKey(),
+      zhipuKey: cfg.getChatKey('zhipu'),
+      siliconKey: cfg.getChatKey('silicon'),
+      asrKey: cfg.getAsrKey(),
       ttsUrl: cfg.getTtsUrl(),
-      online: !!cfg.getBase() && !!cfg.getKey()
+      online: cfg.hasChat()
     });
   },
 
@@ -27,12 +29,14 @@ Page({
   },
 
   save: function () {
-    var base = String(this.data.base || '').trim().replace(/\/+$/, '');
-    var key = String(this.data.key || '').trim();
+    var zhipuKey = String(this.data.zhipuKey || '').trim();
+    var siliconKey = String(this.data.siliconKey || '').trim();
+    var asrKey = String(this.data.asrKey || '').trim();
     var ttsUrl = String(this.data.ttsUrl || '').trim();
     try {
-      if (base) wx.setStorageSync('cg_gw', base); else wx.removeStorageSync('cg_gw');
-      if (key) wx.setStorageSync('cg_key', key); else wx.removeStorageSync('cg_key');
+      if (zhipuKey) wx.setStorageSync('cg_key_zhipu', zhipuKey); else wx.removeStorageSync('cg_key_zhipu');
+      if (siliconKey) wx.setStorageSync('cg_key_silicon', siliconKey); else wx.removeStorageSync('cg_key_silicon');
+      if (asrKey) wx.setStorageSync('cg_key_asr', asrKey); else wx.removeStorageSync('cg_key_asr');
       if (ttsUrl) wx.setStorageSync('cg_tts', ttsUrl); else wx.removeStorageSync('cg_tts');
     } catch (e) {}
     this.refresh();
@@ -41,16 +45,16 @@ Page({
 
   clear: function () {
     try {
-      wx.removeStorageSync('cg_gw');
-      wx.removeStorageSync('cg_key');
+      wx.removeStorageSync('cg_key_zhipu');
+      wx.removeStorageSync('cg_key_silicon');
+      wx.removeStorageSync('cg_key_asr');
       wx.removeStorageSync('cg_tts');
     } catch (e) {}
     this.refresh();
-    wx.showToast({ title: '已清空，恢复本地兜底', icon: 'none' });
+    wx.showToast({ title: '已清空，恢复内置默认', icon: 'none' });
   },
 
   goService: function () { this.setData({ svcShow: true }); },
 
   onSvcClose: function () { this.setData({ svcShow: false }); }
-
-  });
+});
