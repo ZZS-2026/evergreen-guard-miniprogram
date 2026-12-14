@@ -51,7 +51,11 @@ Page({
     var self = this;
     var rm = wx.getRecorderManager();
     this.recorder = rm;
-    rm.onStop(function (res) { self.onRecorded(res.tempFilePath); });
+    this.pcmFrames = [];
+    rm.onFrameRecorded(function (res) {
+      if (res && res.frameBuffer) self.pcmFrames.push(res.frameBuffer);
+    });
+    rm.onStop(function () { self.onRecorded(); });
     rm.onError(function () {
       self.setData({ recording: false });
       wx.showToast({ title: '录音失败，请重试', icon: 'none' });
@@ -141,8 +145,16 @@ Page({
   },
 
   beginRecord: function () {
+    this.pcmFrames = [];
     this.setData({ recording: true });
-    this.recorder.start({ duration: 10000, format: 'wav', sampleRate: 16000, numberOfChannels: 1 });
+    this.recorder.start({
+      duration: 10000,
+      format: 'pcm',
+      sampleRate: 16000,
+      numberOfChannels: 1,
+      encodeBitRate: 24000,
+      frameSize: 1
+    });
   },
 
   stopRecord: function () {
@@ -150,14 +162,25 @@ Page({
     if (this.recorder) this.recorder.stop();
   },
 
-  onRecorded: function (filePath) {
-    if (!filePath) return;
+  onRecorded: function () {
     var self = this;
+    var frames = this.pcmFrames || [];
+    var total = 0;
+    frames.forEach(function (f) { total += f.byteLength; });
+    if (total < 1600) {
+      wx.showToast({ title: '录音太短，请靠近再说一次', icon: 'none' });
+      return;
+    }
+    var buf = new ArrayBuffer(total);
+    var view = new Uint8Array(buf);
+    var off = 0;
+    frames.forEach(function (f) { view.set(new Uint8Array(f), off); off += f.byteLength; });
+
     var db = app.getDB();
     var session = app.getSession();
     var s = store.seniorSelf(db, session);
     var cuid = s ? String(s.device || '').slice(0, 60) : 'senior-app';
-    ai.recognize(filePath, cuid)
+    ai.recognize(buf, cuid)
       .then(function (text) {
         self.setData({ input: text });
         wx.showToast({ title: '已识别，可发送', icon: 'none' });

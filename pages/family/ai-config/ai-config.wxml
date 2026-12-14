@@ -32,7 +32,7 @@
     <view class="privacy-p">① 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」：聊天域名加入 request，语音识别域名 `tokens.xf-yun.com` 加入 wss 合法域名；本地模拟器可在「详情 → 本地设置」勾选不校验域名。</view>
     <view class="privacy-p">② 聊天大模型为星火星辰 MASS（OpenAI 兼容，模型 spark-x2.6-1.7b）；语音识别为 Spark-Audio-1.0 实时 WebSocket，两者用同一把 APIKey 鉴权。</view>
     <view class="privacy-p">③ 密钥目前保存在本机小程序包内，仅适合竞赛演示；正式上线应改为云函数 / 自有后端中转，不要把 Key 放在客户端。</view>
-    <view class="privacy-p">④ 录音按 16kHz / 16bit / 单声道 WAV 上传；识别结果会再经模型做一次方言纠错。</view>
+    <view class="privacy-p">④ 录音为 16kHz / 16bit / 单声道裸 PCM 帧上传；识别结果会再经模型做一次方言纠错。</view>
   </view>
   <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
 </view>

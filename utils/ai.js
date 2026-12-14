@@ -196,19 +196,18 @@ function readArrayBuffer(fp) {
   });
 }
 
-function recognize(filePath, cuid) {
+function recognize(bufOrPath, cuid) {
   if (!available()) return Promise.reject(new Error('offline'));
   var key = cfg.getKey();
 
-  return readArrayBuffer(filePath).then(function (buf) {
-    if (!buf || buf.byteLength < 44) return Promise.reject(new Error('录音为空'));
+  // 入参可以是裸 PCM ArrayBuffer（帧累积），也兼容旧的录音文件路径
+  var readBuf = (typeof bufOrPath === 'string') ? readArrayBuffer(bufOrPath) : Promise.resolve(bufOrPath);
 
-    // 去掉标准 WAV 头（44 字节），上传裸 PCM；识别要求 16kHz / 16bit / 单声道
+  return readBuf.then(function (buf) {
+    if (!buf || buf.byteLength < 1600) return Promise.reject(new Error('录音太短，请靠近再说一次'));
+
+    // 裸 PCM：16kHz / 16bit / 单声道，服务端 input_audio_format=raw，不能带 WAV 头
     var audioBuf = buf;
-    var u8 = new Uint8Array(buf);
-    if (u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46) {
-      audioBuf = buf.slice(44);
-    }
 
     return new Promise(function (resolve, reject) {
       var socket = null;

@@ -109,7 +109,7 @@ evergreen-guard-miniprogram/
 **已知限制（与 H5 的环境差异）**
 
 - H5 播报用浏览器本机 `speechSynthesis`，没有云端合成端点；小程序无此 API，TTS 必须由后端返回音频文件，否则只保留调用位与文字提示。
-- `RecorderManager` 已按 16kHz / 16bit / 单声道 WAV 录制，匹配 Spark-Audio-1.0 的音频要求；识别结果会再经模型做一次方言纠错。
+- `RecorderManager` 以 16kHz / 16bit / 单声道 PCM 帧录制（`onFrameRecorded` 累积裸 PCM，不带 WAV 头），匹配 Spark-Audio-1.0 的 `raw` 输入要求；识别结果会再经模型做一次方言纠错。
 - 密钥目前写在小程序包内，仅适合竞赛演示；正式上线应改为云函数 / 自有后端中转，Key 不放客户端。
 - 派单费用、周报分级、提醒/服药/饮食统计均在本地按 H5 相同规则计算。
 
