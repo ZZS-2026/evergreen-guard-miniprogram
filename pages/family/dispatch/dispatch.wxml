@@ -1,0 +1,72 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人，请前往「绑定管理」新增绑定</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <!-- 待结账 -->
+    <view wx:if="{{waitPay.length}}" class="card list-card" style="border-color:#f0b98c;background:#fff8f1">
+      <view class="row-line" style="justify-content:space-between;gap:16rpx;flex-wrap:wrap">
+        <text class="row-line" style="gap:12rpx"><text>🔔 待结账的服务单</text><text class="pill pill-red">{{waitPay.length}} 单</text></text>
+      </view>
+      <view wx:for="{{waitPay}}" wx:key="id" class="record-row" style="flex-wrap:wrap">
+        <view class="record-main">
+          <view class="row-line" style="gap:12rpx">
+            <text>{{item.type}}</text>
+            <text class="pill {{item.source==='senior'?'pill-amber':'pill-gray'}}">{{item.source==='senior'?'老人自己叫的':'家属预约'}}</text>
+          </view>
+          <view class="tiny" style="margin-top:6rpx">预约 {{item.date}} {{item.time}} · 时长 {{item.dur}}</view>
+          <view wx:if="{{item.note}}" class="tiny" style="margin-top:2rpx">备注 {{item.note}}</view>
+        </view>
+        <view class="row-line" style="gap:12rpx;flex:none">
+          <text class="pill pill-red">待结账 {{item.feeText}}</text>
+          <button class="btn btn-orange" style="height:60rpx" data-id="{{item.id}}" bindtap="pay">核对并结账</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 预约表单 -->
+    <view class="card list-card">
+      <view class="row-line" style="justify-content:space-between;gap:16rpx;flex-wrap:wrap">
+        <text class="pill pill-navy">上门服务预约</text>
+        <button class="btn btn-outline" style="height:60rpx" bindtap="goHistory">📁 历史记录</button>
+      </view>
+
+      <view class="dis-tabs">
+        <view wx:for="{{types}}" wx:key="k" class="action-tab {{type===item.k?'on':''}}" data-type="{{item.k}}" bindtap="pickType">
+          <text class="at-ico">{{item.icon}}</text>
+          <text>{{item.k}}</text>
+          <text>{{item.desc}}</text>
+        </view>
+      </view>
+
+      <view class="form-grid">
+        <view class="form-item">
+          <label>预约日期</label>
+          <picker mode="date" value="{{date}}" bindchange="onDate">
+            <view class="field">{{date}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <label>上门时间</label>
+          <input class="field" type="time" value="{{time}}" bindchange="onTime" />
+        </view>
+        <view class="form-item">
+          <label>预计时长</label>
+          <picker range="{{durOptions}}" value="{{0}}" bindchange="onDur">
+            <view class="field">{{dur}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <label>备注（选填）</label>
+          <input class="field" placeholder="如：需要轮椅、老人忌口、复诊" value="{{note}}" bindinput="onNote" />
+        </view>
+      </view>
+
+      <view class="row-line" style="justify-content:flex-end;gap:16rpx;margin-top:24rpx;flex-wrap:wrap">
+        <button class="btn btn-orange" style="height:72rpx" bindtap="submit">＋ 提交派单</button>
+      </view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

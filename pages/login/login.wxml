@@ -1,0 +1,71 @@
+<view class="auth-wrap page">
+  <view class="auth-head">
+    <view class="auth-logo">🛡</view>
+    <view>常青·乐龄陪伴助手</view>
+    <view>家属与社区协同静默守护 · 三端独立登录</view>
+  </view>
+
+  <view class="card login-card">
+    <!-- 三端切换 -->
+    <view class="end-tabs">
+      <view class="end-tab {{loginEnd==='family'?'on':''}}" data-end="family" bindtap="pickEnd">
+        <view class="et-ico navy">👥</view>
+        <text>家属端</text>
+        <text>手机号 + 密码</text>
+      </view>
+      <view class="end-tab {{loginEnd==='senior'?'on':''}}" data-end="senior" bindtap="pickEnd">
+        <view class="et-ico orange">👤</view>
+        <text>老人端</text>
+        <text>免密一键进入</text>
+      </view>
+      <view class="end-tab {{loginEnd==='community'?'on':''}}" data-end="community" bindtap="pickEnd">
+        <view class="et-ico purple">🏢</view>
+        <text>社区端</text>
+        <text>工号 + 密码</text>
+      </view>
+    </view>
+
+    <view class="login-form">
+      <!-- 家属端表单 -->
+      <block wx:if="{{loginEnd==='family'}}">
+        <input class="field" placeholder="手机号（初始账号 138****6688）" value="{{famPhone}}" data-field="famPhone" bindinput="onInput" autocomplete="off" />
+        <input class="field" password placeholder="密码（初始 123456）" value="{{famPwd}}" data-field="famPwd" bindinput="onInput" />
+        <view class="cap-row">
+          <input class="field cap-input" placeholder="验证码" value="{{famCap}}" data-field="famCap" bindinput="onInput" autocomplete="off" />
+          <view class="cap-box" bindtap="refreshCap">
+            <text class="cap-code">{{capCode}}</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 社区端表单 -->
+      <block wx:if="{{loginEnd==='community'}}">
+        <input class="field" placeholder="工号（如 C-01）" value="{{comCode}}" data-field="comCode" bindinput="onInput" autocomplete="off" />
+        <input class="field" password placeholder="密码（初始 123456）" value="{{comPwd}}" data-field="comPwd" bindinput="onInput" />
+        <view class="cap-row">
+          <input class="field cap-input" placeholder="验证码" value="{{comCap}}" data-field="comCap" bindinput="onInput" autocomplete="off" />
+          <view class="cap-box" bindtap="refreshCap">
+            <text class="cap-code">{{capCode}}</text>
+          </view>
+        </view>
+      </block>
+
+      <!-- 老人端一键进入 -->
+      <block wx:if="{{loginEnd==='senior'}}">
+        <view class="senior-tip">这台设备已经绑好，直接进入 {{seniorName}} 的页面</view>
+      </block>
+
+      <view class="err-msg {{errMsg?'show':''}}">{{errMsg}}</view>
+
+      <button wx:if="{{loginEnd!=='senior'}}" class="btn btn-primary btn-login" bindtap="doLogin">进入</button>
+      <button wx:else class="btn btn-orange btn-login" bindtap="doLogin">👤 一键进入</button>
+    </view>
+
+    <view class="login-foot">
+      <text>还没有家属账号？</text>
+      <text class="link" bindtap="goRegister">注册家属账号 →</text>
+    </view>
+  </view>
+
+  <view class="demo-tip">初始账号：家属 138****6688 / 123456 · 老人 一键进入 · 社区 工号 C-01 / 123456</view>
+</view>

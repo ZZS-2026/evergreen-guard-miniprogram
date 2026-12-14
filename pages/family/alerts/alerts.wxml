@@ -1,0 +1,102 @@
+<view class="page">
+  <view wx:if="{{levelOpen || sourceOpen}}" class="pop-mask" bindtap="closePops"></view>
+
+  <!-- AI 研判 -->
+  <view class="ai-card">
+    <view class="ai-head">🤖<text>AI 风险研判</text><text class="pill pill-blue">自动复核 {{list.length}} 条</text></view>
+    <view class="ai-brief">{{summary}}</view>
+    <view class="ai-route"><text>隐私边界：</text>蓝色私人提示仅推送家属；社区工单只在老人授权后生成，且不含语音原声与私人对话原文。</view>
+  </view>
+
+  <!-- 筛选 -->
+  <view class="card filter-card">
+    <view class="filter-row">
+      <text class="tiny">筛选：</text>
+
+      <view class="filt-sel">
+        <view class="picker-box" bindtap="toggleLevel">
+          <text>{{levelOpts[levelIdx].label}}</text>
+          <text class="picker-arrow {{levelOpen ? 'up' : ''}}">▾</text>
+        </view>
+        <view wx:if="{{levelOpen}}" class="inline-pop">
+          <view wx:for="{{levelOpts}}" wx:key="k" class="pop-item {{levelIdx===index?'on':''}}" data-i="{{index}}" bindtap="pickLevel">{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="filt-sel">
+        <view class="picker-box" bindtap="toggleSource">
+          <text>{{sourceOpts[sourceIdx].label}}</text>
+          <text class="picker-arrow {{sourceOpen ? 'up' : ''}}">▾</text>
+        </view>
+        <view wx:if="{{sourceOpen}}" class="inline-pop">
+          <view wx:for="{{sourceOpts}}" wx:key="k" class="pop-item {{sourceIdx===index?'on':''}}" data-i="{{index}}" bindtap="pickSource">{{item.label}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 事件列表 -->
+  <block wx:if="{{list.length}}">
+    <view class="alert-card level-{{item.lvCls}}" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="openAlert">
+      <view class="ac-head">
+        <text class="lvl-badge {{item.lvCls}}">⚠ {{item.lvLabel}}</text>
+        <text class="ac-name">{{item.seniorName}}</text>
+        <text class="pill pill-gray">{{item.source}}</text>
+        <text class="ac-time">🕐 {{item.time}}</text>
+      </view>
+      <view class="ac-summary">{{item.summary}}</view>
+      <view class="ac-action">建议行动：{{item.action}}</view>
+      <view class="ac-foot">
+        <text class="pill {{item.statusPill}}">{{item.status}}</text>
+        <text class="pill pill-gray">{{item.type}}</text>
+        <text class="hint">点击查看详情</text>
+      </view>
+    </view>
+  </block>
+  <view wx:else class="empty">未筛选到符合条件的预警事件</view>
+
+  <!-- 详情弹窗 -->
+  <view wx:if="{{selected}}" class="overlay" bindtap="closeAlert">
+    <view class="modal" catchtap="noop">
+      <view class="modal-head">
+        <view>
+          <view class="row-line">
+            <text class="lvl-badge {{selected.lvCls}}">⚠ {{selected.lvLabel}}</text>
+            <text class="pill pill-gray">{{selected.id}}</text>
+          </view>
+          <view style="margin-top:12rpx">事件详情</view>
+        </view>
+        <view class="modal-x" bindtap="closeAlert">✕</view>
+      </view>
+
+      <view class="kv">
+        <view class="kv-row"><dt>事件编号</dt><dd>{{selected.id}}</dd></view>
+        <view class="kv-row"><dt>发生时间</dt><dd>{{selected.time}}</dd></view>
+        <view class="kv-row"><dt>来源</dt><dd>{{selected.source}}</dd></view>
+        <view class="kv-row"><dt>级别</dt><dd>{{selected.lvLabel}}</dd></view>
+        <view class="kv-row"><dt>老人</dt><dd>{{selected.seniorName}}</dd></view>
+        <view class="kv-row"><dt>老人编号</dt><dd>{{selected.seniorId}}</dd></view>
+        <view class="kv-row"><dt>事件类型</dt><dd>{{selected.type}}</dd></view>
+        <view class="kv-row"><dt>摘要</dt><dd>{{selected.summary}}</dd></view>
+        <view class="kv-row"><dt>建议行动</dt><dd>{{selected.action}}</dd></view>
+        <view class="kv-row"><dt>状态</dt><dd>{{selected.status}}</dd></view>
+        <view class="kv-row"><dt>处置人</dt><dd>{{selected.handler || '—'}}</dd></view>
+        <view class="kv-row"><dt>家属电话</dt><dd>138****6688</dd></view>
+        <view class="kv-row"><dt>所属社区</dt><dd>{{selected.seniorCommunity}}</dd></view>
+        <view class="kv-row"><dt>创建时间</dt><dd>{{selected.createdAt || selected.time}}</dd></view>
+      </view>
+
+      <view class="divider"></view>
+      <view class="row-line alert-actions">
+        <button class="btn btn-green" bindtap="callTarget">呼叫老人 · {{selected.seniorId}}</button>
+        <button class="btn btn-blue" bindtap="callTarget">呼叫家属</button>
+      </view>
+
+      <view class="modal-foot alert-actions">
+        <button class="btn btn-outline" bindtap="closeAlert">关闭</button>
+        <button class="btn btn-primary" bindtap="closeAlert">标记已关心</button>
+      </view>
+    </view>
+  </view>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

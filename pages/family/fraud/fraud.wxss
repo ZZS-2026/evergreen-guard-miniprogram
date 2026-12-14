@@ -1,0 +1,18 @@
+/* 反诈记录处置按钮：一行三列等宽并排 */
+.fraud-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+.fraud-actions .btn {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding: 0 8rpx;
+  height: 60rpx;
+  font-size: 24rpx;
+  border-radius: 16rpx;
+}

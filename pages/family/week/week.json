@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "AI 状态周报",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

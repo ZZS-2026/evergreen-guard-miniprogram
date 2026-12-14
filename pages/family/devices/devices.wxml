@@ -1,0 +1,29 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人，请前往「绑定管理」新增绑定</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="sec-head"><view>设备接入 · {{devices.length}} 台</view></view>
+    <view wx:for="{{devices}}" wx:key="id" class="alert-card">
+      <view class="row-line" style="justify-content:space-between;gap:12rpx">
+        <view class="row-line" style="gap:14rpx">
+          <text style="font-size:34rpx">📡</text>
+          <view>
+            <text style="font-size:28rpx">{{item.name}}</text>
+            <view class="tiny">编号 {{item.sn}} · 最近上报 {{item.lastReport}}</view>
+          </view>
+        </view>
+        <text class="pill {{item.online ? 'pill-green' : 'pill-gray'}}">{{item.online ? '在线' : '离线'}}</text>
+      </view>
+      <view class="note" style="margin:12rpx 0 0">{{item.desc}}</view>
+      <view class="tiny" style="margin-top:8rpx">状态：{{item.lastText}}</view>
+      <view wx:if="{{item.battery !== null}}" class="tiny" style="margin-top:2rpx">电量 {{item.battery}}%</view>
+      <view class="row-line dev-actions" style="margin-top:16rpx;gap:12rpx">
+        <button class="btn btn-outline" style="height:60rpx" data-id="{{item.id}}" bindtap="report">立即上报</button>
+        <button class="btn btn-outline" style="height:60rpx" data-id="{{item.id}}" bindtap="toggleOnline">{{item.online ? '暂停接收' : '恢复接收'}}</button>
+      </view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

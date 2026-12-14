@@ -1,0 +1,27 @@
+<view class="page senior">
+  <block wx:if="{{!s}}">
+    <view class="empty">没有找到您的老人档案</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="card list-card" style="border:2rpx solid #c7d7f0;background:#f7faff">
+      <view class="row-line" style="gap:16rpx">
+        <text style="font-size:36rpx">✅</text>
+        <text style="font-size:32rpx">一天要吃 {{list.length}} 种药</text>
+      </view>
+      <view style="margin:12rpx 0 0;font-size:28rpx;line-height:1.7">按下面的时间和用量吃。药盒上的量和这里不一样时，先给家里人打个电话。</view>
+    </view>
+
+    <view class="sec-head"><view>吃什么 · 什么时候吃</view></view>
+    <view wx:if="{{!list.length}}" class="empty">还没有录入用药清单，让家里人帮忙添加</view>
+    <view wx:for="{{list}}" wx:key="id" class="card list-card" style="margin-bottom:20rpx">
+      <view class="row-line" style="justify-content:space-between;gap:12rpx;flex-wrap:wrap">
+        <text class="pill pill-navy">🔔 {{item.time}}</text>
+        <text class="tiny">{{item.use}}</text>
+      </view>
+      <view class="med-name">{{item.name}}</view>
+      <view class="med-dose">{{item.dose}} · {{item.when}}</view>
+    </view>
+    <view class="note" style="margin:16rpx 2rpx 0">清单由家里人按医嘱录入与核对；这里只作展示，不改用量、不给用药建议。</view>
+  </block>
+</view>

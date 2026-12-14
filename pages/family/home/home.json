@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "家属端 · 守护概览",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

@@ -1,0 +1,37 @@
+<view class="svc-mask" bindtap="goBoard">
+  <view class="svc-panel" catchtap="noop">
+    <!-- 头部：标题 + 副标题 + 关闭 -->
+    <view class="svc-head">
+      <view class="svc-head-txt">
+        <view class="svc-title">社区客服</view>
+        <view class="tiny svc-sub">平台操作与工单流程</view>
+      </view>
+      <view class="svc-x" bindtap="goBoard">✕</view>
+    </view>
+
+    <!-- 消息区 -->
+    <view class="chat-wrap">
+      <view wx:if="{{!msgs.length}}" class="tiny">直接输入问题，或点下面的常见问题。平台上的事能问，上门探访、跟老人沟通、防诈骗这些也能问。</view>
+      <block wx:for="{{msgs}}" wx:key="q">
+        <view class="bubble q">{{item.q}}</view>
+        <view class="bubble a">
+          <view>{{item.a}}</view>
+          <view class="hear-btn" data-a="{{item.a}}" bindtap="hearReply">🔊 听一遍</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 快捷问题 -->
+    <view class="comp-chips">
+      <view wx:for="{{quick}}" wx:key="*this" class="comp-chip" data-q="{{item}}" bindtap="pickQuick">{{item}}</view>
+    </view>
+
+    <!-- 输入行 -->
+    <view class="svc-foot">
+      <input class="field" placeholder="输入你的问题，回车发送" style="flex:1;min-width:0" value="{{input}}" bindinput="onInput" />
+      <button class="btn btn-primary" style="flex:none" bindtap="ask">发送</button>
+    </view>
+
+    <view class="note" style="margin-top:14rpx">客服不会读取任何老人隐私数据；回答可以点「听一遍」用语音念出来。</view>
+  </view>
+</view>

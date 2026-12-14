@@ -1,0 +1,38 @@
+<view class="page">
+  <view class="card list-card">
+    <view class="row-line" style="justify-content:space-between;gap:16rpx">
+      <text style="font-size:30rpx">🤖 在线模型网关</text>
+      <text class="pill {{online ? 'pill-green' : 'pill-gray'}}">{{online ? '已接入在线' : '离线兜底'}}</text>
+    </view>
+    <view class="note" style="margin:12rpx 0 0">填写网关地址与密钥后，科普问答、AI 小助手、客服、周报点评、提醒改写、语音识别走在线模型；留空则全部使用本地规则文案，页面不报错。</view>
+
+    <view class="form-grid" style="margin-top:20rpx">
+      <view class="form-item">
+        <label>网关地址 / 接口 BaseURL</label>
+        <input class="field" placeholder="https://xxx.miaoda.online 或开放平台完整地址" value="{{base}}" data-key="base" bindinput="onInput" />
+      </view>
+      <view class="form-item">
+        <label>密钥 API Key</label>
+        <input class="field" password placeholder="对应平台的访问密钥" value="{{key}}" data-key="key" bindinput="onInput" />
+      </view>
+      <view class="form-item span2">
+        <label>语音播报 TTS 接口（可选）</label>
+        <input class="field" placeholder="返回音频文件的接口地址；文本经 text 参数上送，不填则只展示文字" value="{{ttsUrl}}" data-key="ttsUrl" bindinput="onInput" />
+      </view>
+    </view>
+
+    <view class="row-line" style="gap:16rpx;margin-top:24rpx;flex-wrap:wrap">
+      <button class="btn btn-primary" style="flex:1;min-width:200rpx" bindtap="save">保存配置</button>
+      <button class="btn btn-outline" style="flex:none" bindtap="clear">清空恢复兜底</button>
+    </view>
+  </view>
+
+  <view class="card list-card" style="margin-top:16rpx">
+    <view class="me-row" style="border-bottom:0"><text>接入前请注意</text></view>
+    <view class="privacy-p">① 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」，把网关域名加入 request、uploadFile、downloadFile 合法域名；本地模拟器可在「详情 → 本地设置」勾选不校验域名。</view>
+    <view class="privacy-p">② 默认主用 MiniMax（/minimax-m3），失败降级星火（/spark-chat）；接通义千问时在 utils/ai.config.js 的 PRESETS 里换路径与模型名。</view>
+    <view class="privacy-p">③ 密钥目前保存在本机小程序包内，仅适合竞赛演示；正式上线应改为云函数 / 自有后端中转，不要把 Key 放在客户端。</view>
+    <view class="privacy-p">④ 录音按 16kHz 单声道 WAV 上传；若后端识别只收其他格式，需后端做格式适配。</view>
+  </view>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

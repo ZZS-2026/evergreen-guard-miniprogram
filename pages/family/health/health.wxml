@@ -1,0 +1,97 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人，请前往「绑定管理」新增绑定</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view wx:if="{{!w}}" class="empty">这台设备暂未绑定手环</view>
+
+    <block wx:if="{{w}}">
+      <view class="card">
+        <view class="row-line dev-head">
+          <view class="dev-info">
+            <view class="dev-model">{{w.model}}</view>
+            <view class="tiny" style="margin-top:6rpx">编号 {{w.sn}} · 电量 {{w.battery}}% · 最近同步 {{w.lastSync}}</view>
+          </view>
+          <view class="pill {{w.connected ? (w.wearing ? 'pill-green' : 'pill-orange') : 'pill-gray'}}">
+            <text>{{w.connected ? (w.wearing ? '已戴上 · 监测中' : '已连接 · 未戴好') : '监测已暂停'}}</text>
+          </view>
+        </view>
+        <view class="hr-actions">
+          <button class="btn btn-primary" bindtap="sync">立即同步</button>
+          <button class="btn btn-outline" bindtap="toggleWearing">{{w.wearing ? '标记未戴' : '戴好了'}}</button>
+          <button class="btn btn-outline" bindtap="toggleConnected">{{w.connected ? '暂停监测' : '恢复监测'}}</button>
+        </view>
+      </view>
+
+      <view style="height:24rpx"></view>
+      <view class="grid-3">
+        <view class="card stat">
+          <text class="stat-label">心率</text>
+          <view class="stat-value" style="color:{{hrBad?'#dc2626':'#1e2a3a'}}">{{w.hr}}<text>次/分</text></view>
+          <text class="note">正常 60–100 · {{hrBad ? '偏离正常范围' : '在正常范围'}}</text>
+        </view>
+        <view class="card stat">
+          <text class="stat-label">血氧</text>
+          <view class="stat-value" style="color:{{spo2Bad?'#dc2626':'#1e2a3a'}}">{{w.spo2}}<text>%</text></view>
+          <text class="note">正常 95% 以上 · {{spo2Bad ? '偏低，需确认' : '在正常范围'}}</text>
+        </view>
+        <view class="card stat">
+          <text class="stat-label">今日步数</text>
+          <view class="stat-value">{{w.steps}}<text>步</text></view>
+          <text class="note">长时间不动会自动提醒</text>
+        </view>
+      </view>
+
+      <view style="height:24rpx"></view>
+      <view class="card">
+        <view class="row-line" style="justify-content:space-between">
+          <view style="margin:0;font-size:30rpx;font-weight:800">最近心率变化</view>
+          <text class="tiny">今日 {{vs.length}} 次采样</text>
+        </view>
+
+        <view class="hr-sum">
+          <view class="hr-sum-cell">
+            <view class="hr-sum-big">{{hrRange}}<text> 次/分钟</text></view>
+            <view class="tiny">心率范围</view>
+          </view>
+          <view class="hr-sum-cell">
+            <view class="hr-sum-big">{{hrLast}}<text> 次/分钟</text></view>
+            <view class="tiny">最新值</view>
+          </view>
+          <view class="hr-sum-cell">
+            <view class="pill pill-blue">静息 {{hrRest}} 次/分钟</view>
+            <view class="tiny">按夜间静息时段估算</view>
+          </view>
+        </view>
+
+        <view class="hr-plot">
+          <view class="hr-canvas-box">
+            <canvas type="2d" id="hrChart" class="hr-canvas" hidden="{{svcShow}}"></canvas>
+          </view>
+          <view class="hr-yaxis"><text>160</text><text>120</text><text>80</text><text>40</text></view>
+        </view>
+        <view class="hr-xaxis">
+          <text wx:for="{{xLabels}}" wx:key="*this">{{item}}</text>
+        </view>
+        <view class="tiny" style="margin-top:12rpx">红色曲线为当天每 30 分钟一次的心率采样，红点为偏离 55–100 次/分的时段；仅用于安全提醒，不能作为诊断依据。</view>
+      </view>
+
+      <view style="height:24rpx"></view>
+      <view class="card">
+        <view style="margin:0 0 16rpx;font-size:30rpx;font-weight:800">手环健康提醒</view>
+        <block wx:if="{{bad.length}}">
+          <view wx:for="{{bad}}" wx:key="id" class="record-row">
+            <view class="record-main" style="flex:1;min-width:0">{{item.summary}}</view>
+            <text class="lv-badge {{item.level==='red'?'red':item.level==='yellow'?'yellow':'blue'}}">
+              {{item.level==='red'?'红色':item.level==='yellow'?'黄色':'蓝色'}}
+            </text>
+          </view>
+        </block>
+        <view wx:else class="tiny">暂无异常，最近一次同步各项指标正常。</view>
+        <view class="note" style="margin-top:16rpx">手环数据只用于安全提醒，不能作为诊断依据；老人身体不适请及时就医或拨打 120。</view>
+      </view>
+    </block>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "设备接入",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

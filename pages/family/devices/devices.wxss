@@ -1,0 +1,12 @@
+/* 设备卡片底部按钮：并排等宽 */
+.dev-actions {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.dev-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  justify-content: center;
+}

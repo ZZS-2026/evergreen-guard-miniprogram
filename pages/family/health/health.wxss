@@ -1,0 +1,88 @@
+.dev-model {
+  font-size: 34rpx;
+  font-weight: 800;
+}
+.dev-head {
+  align-items: flex-start;
+}
+.dev-info {
+  flex: 1;
+  min-width: 0;
+}
+.dev-head .pill {
+  flex: none;
+  align-self: flex-start;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 4rpx 16rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.hr-sum {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+.hr-sum-cell {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.hr-sum-big {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #1e2a3a;
+}
+.hr-sum-big text {
+  font-size: 21rpx;
+  font-weight: 400;
+  color: #94a3b8;
+}
+.hr-plot {
+  display: flex;
+  align-items: stretch;
+  margin-top: 20rpx;
+}
+.hr-canvas-box {
+  flex: 1;
+  min-width: 0;
+  height: 296rpx;
+}
+.hr-canvas {
+  width: 100%;
+  height: 296rpx;
+  display: block;
+}
+.hr-yaxis {
+  width: 60rpx;
+  padding-left: 10rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #94a3b8;
+  font-size: 20rpx;
+}
+.hr-xaxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8rpx;
+  padding-left: 66rpx;
+  color: #94a3b8;
+  font-size: 20rpx;
+}
+.hr-actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+.hr-actions .btn {
+  flex: 1;
+  width: auto;
+  padding: 0 12rpx;
+}

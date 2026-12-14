@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "社区守护看板",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "健康监测",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

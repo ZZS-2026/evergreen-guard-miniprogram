@@ -1,0 +1,54 @@
+<view class="page senior">
+  <block wx:if="{{!s}}">
+    <view class="empty">没有找到您的老人档案</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="card list-card">
+      <view class="row-line" style="justify-content:space-between;gap:24rpx;flex-wrap:wrap">
+        <view class="row-line" style="gap:22rpx;min-width:0">
+          <view class="fn-ico">🛡️</view>
+          <view>
+            <text style="font-size:30rpx">语音风险监测</text>
+            <view class="tiny">{{on ? '已开启 · ' + agreedAt + ' 同意' : '默认关闭 · 现在未开启'}}</view>
+          </view>
+        </view>
+        <view class="sw {{on ? 'on' : ''}}" bindtap="toggle"></view>
+      </view>
+      <view style="margin:20rpx 0 0;font-size:28rpx;line-height:1.75">
+        {{on ? '现在开着：只用麦克风听有没有求救、身体不适这类危险说法，不录音、不留音频。' : '现在是关着的：麦克风不会被使用，也不会有任何语音识别。'}}
+      </view>
+      <view class="tiny" style="margin:10rpx 0 0">开关由您本人决定，家里人不能替您打开，也不能替您关掉。</view>
+    </view>
+
+    <view class="card list-card" style="margin-top:20rpx">
+      <view class="row-line" style="gap:14rpx">🔒<text style="font-size:28rpx">开启后会发生什么</text></view>
+      <view class="g-line">① 只有开着的时候，才会用麦克风听您说话，识别求救、身体不适这些危险的说法。</view>
+      <view class="g-line">② 不会保存您的录音，也不会保存任何音频文件。</view>
+      <view class="g-line">③ 识别到风险时，只生成一条文字预警，发给下面勾选的紧急联系人。</view>
+      <view class="g-line">④ 您可以随时在这一页关掉，关掉立即生效。</view>
+      <view class="g-line">⑤ 这个开关只管这里的长期识别；AI 小助手按住说话用的麦克风与这里分开，不受这个开关影响。</view>
+    </view>
+
+    <view class="card list-card" style="margin-top:20rpx">
+      <view style="margin:0 0 12rpx;font-size:28rpx;font-weight:800">紧急联系人</view>
+      <view wx:if="{{!fams.length}}" class="empty">还没有绑定家属，暂时没有可选的接收人</view>
+      <view wx:for="{{fams}}" wx:key="phone" class="g-recv {{item.picked ? 'on' : ''}}" data-phone="{{item.phone}}" bindtap="toggleRecv">
+        <view class="g-ck">{{item.picked ? '✓' : ''}}</view>
+        <view class="g-main"><text>{{item.familyName}}</text><text>{{item.phone}}</text></view>
+        <text class="tiny">{{item.picked ? '会收到' : '不接收'}}</text>
+      </view>
+    </view>
+
+    <view class="sec-head"><view>守护记录</view></view>
+    <view wx:if="{{!alerts.length}}" class="empty">暂无守护记录</view>
+    <view wx:for="{{alerts}}" wx:key="id" class="card list-card" style="margin-bottom:20rpx">
+      <view class="row-line" style="justify-content:space-between;gap:12rpx">
+        <text class="pill {{item.cls}}">{{item.label}}</text>
+        <text class="tiny">{{item.time}}</text>
+      </view>
+      <view style="margin:14rpx 0 0;font-size:30rpx;font-weight:700;line-height:1.6">{{item.summary}}</view>
+      <view class="tiny" style="margin:8rpx 0 0">{{item.status}} · 来源 {{item.source}}</view>
+    </view>
+  </block>
+</view>

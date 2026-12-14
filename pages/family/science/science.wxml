@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="card list-card">
+    <view class="note" style="margin:0 0 16rpx">想了解什么？比如防诈骗、饮食、睡眠、用药安全。</view>
+    <view class="row-line" style="gap:16rpx">
+      <input class="field" style="flex:1;min-width:0" placeholder="说一句想了解的问题" value="{{q}}" bindinput="onInput" />
+      <button class="btn btn-primary" style="flex:none;height:80rpx" disabled="{{busy}}" bindtap="ask">{{busy ? '正在查…' : '问一问'}}</button>
+    </view>
+    <view class="comp-chips">
+      <button wx:for="{{topics}}" wx:key="*this" class="comp-chip" data-q="{{item}}" bindtap="pickTopic">{{item}}</button>
+    </view>
+  </view>
+
+  <view style="height:24rpx"></view>
+  <view class="card list-card">
+    <view wx:if="{{q}}" class="tiny" style="margin:0 0 12rpx">您问：{{q}}</view>
+    <view wx:if="{{busy}}" style="margin:0">正在为您整理…</view>
+    <view wx:elif="{{a}}" style="margin:0;font-size:30rpx;line-height:1.85">{{a}}</view>
+    <view wx:else class="muted" style="font-size:30rpx;line-height:1.85">上面点一个话题，或者自己说一句想问的，我再回答。这些内容会一直留着，不主动推给您。</view>
+    <view class="note" style="margin-top:16rpx">科普仅供参考，不能代替医生诊断；身体不舒服请及时就医或拨打 120。</view>
+  </view>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

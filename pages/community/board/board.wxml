@@ -1,0 +1,100 @@
+<view class="page">
+  <!-- 看板头部 -->
+  <view class="board-outer">
+    <view class="board-inner">
+      <view class="board-title">
+        <view class="board-ico">🏢</view>
+        <view>社区守护看板</view>
+        <text class="pill pill-blue">{{staffName}}{{code ? ' · ' + code : ''}}</text>
+      </view>
+      <view class="counters">
+        <view class="counter red"><view class="k">待处理</view><view class="v">{{pending}}</view></view>
+        <view class="counter orange"><view class="k">跟进中</view><view class="v">{{prog}}</view></view>
+        <view class="counter green"><view class="k">已闭合</view><view class="v">{{closed}}</view></view>
+      </view>
+    </view>
+    <view class="board-desc"><text>家属授权互通：</text>仅家属完成授权之后，本社区才可以接收该老人黄/红色风险工单；蓝色私人提示不流转社区，社区不能主动获取未授权老人数据。</view>
+  </view>
+
+  <view class="sec-head">
+    <view>风险工单</view>
+    <text class="note">蓝色私人提示不流转社区</text>
+  </view>
+
+  <!-- 工单列表 -->
+  <block wx:if="{{rows.length}}">
+    <view class="order-card {{item.level==='red'?'red':''}}" wx:for="{{rows}}" wx:key="id">
+      <view class="oc-head" data-id="{{item.id}}" bindtap="toggleOrder">
+        <text class="pill pill-purple">{{item.source}}</text>
+        <text class="lvl-badge {{item.lvCls}}">⚠ {{item.lvLabel}}</text>
+        <text class="oc-name">{{item.seniorName}}</text>
+        <text class="oc-meta">{{item.seniorId}}</text>
+        <text class="oc-meta">{{item.time}}</text>
+        <text class="oc-status">{{item.status}}</text>
+      </view>
+      <view class="oc-body">
+        <view class="oc-summary">{{item.summary}}</view>
+        <view class="oc-action">建议行动：{{item.action}}</view>
+      </view>
+      <button class="btn btn-primary block oc-btn" data-id="{{item.id}}" bindtap="toggleOrder">
+        {{expandedId===item.id ? '收起处置面板' : '处置与追加批注'}}
+      </button>
+
+      <!-- 展开面板 -->
+      <view wx:if="{{expandedId===item.id}}" class="oc-panel">
+        <view class="kv">
+          <view class="kv-row"><dt>事件编号</dt><dd>{{item.id}}</dd></view>
+          <view class="kv-row"><dt>发生时间</dt><dd>{{item.time}}</dd></view>
+          <view class="kv-row"><dt>来源</dt><dd>{{item.source}}</dd></view>
+          <view class="kv-row"><dt>级别</dt><dd>{{item.lvLabel}}</dd></view>
+          <view class="kv-row"><dt>老人</dt><dd>{{item.seniorName}}</dd></view>
+          <view class="kv-row"><dt>老人编号</dt><dd>{{item.seniorId}}</dd></view>
+          <view class="kv-row"><dt>摘要</dt><dd>{{item.summary}}</dd></view>
+          <view class="kv-row"><dt>建议行动</dt><dd>{{item.action}}</dd></view>
+          <view class="kv-row"><dt>状态</dt><dd>{{item.status}}</dd></view>
+          <view class="kv-row"><dt>处置人</dt><dd>{{item.handler || '—'}}</dd></view>
+        </view>
+
+        <view class="divider"></view>
+        <view class="row-line alert-actions">
+          <button class="btn btn-green" bindtap="callTarget">呼叫老人 · {{item.seniorId}}</button>
+          <button class="btn btn-blue" bindtap="callTarget">呼叫家属</button>
+        </view>
+
+        <view class="divider"></view>
+        <view class="tiny" style="margin:0 0 10rpx">跟进批注（不影响原始记录）</view>
+        <textarea class="field" placeholder="输入核实跟进情况（如：10:15 上门探视，老人在家看电视，精神良好）"></textarea>
+        <view class="row-line" style="gap:14rpx;margin-top:16rpx">
+          <button class="btn btn-outline" bindtap="saveNote">已电话核实</button>
+          <button class="btn btn-outline" bindtap="saveNote">已联系家属</button>
+          <button class="btn btn-outline" bindtap="saveNote">已上门</button>
+          <button class="btn btn-primary" bindtap="saveNote">保存批注</button>
+        </view>
+
+        <view class="divider"></view>
+        <view class="tiny" style="margin:0 0 10rpx">批注记录（{{item.notes.length}}）</view>
+        <view wx:if="{{item.notes.length}}">
+          <view class="note-row" wx:for="{{item.notes}}" wx:for-item="n" wx:key="time">
+            <text class="note-text">{{n.text}}</text>
+            <text class="note-meta">{{n.time}} · {{n.author}}</text>
+          </view>
+        </view>
+        <view wx:else class="tiny">暂无批注记录</view>
+      </view>
+    </view>
+  </block>
+  <view wx:else class="empty">本社区暂无授权范围内的风险工单</view>
+
+  <!-- 社区底部导航：看板 / 台账 -->
+  <view class="cnav">
+    <view class="cnav-item on" bindtap="goBoard">
+      <text class="cnav-ico">📊</text><text>看板</text>
+    </view>
+    <view class="cnav-item" bindtap="goLedger">
+      <text class="cnav-ico">📋</text><text>台账</text>
+    </view>
+  </view>
+
+  <!-- 悬浮客服入口 -->
+  <service-panel show="{{svcShow}}" role="community" bind:close="onSvcClose"  bind:open="goService" />
+</view>

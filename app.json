@@ -1,0 +1,69 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/register/register",
+    "pages/family/home/home",
+    "pages/family/alerts/alerts",
+    "pages/family/me/me",
+    "pages/family/reminder/reminder",
+    "pages/family/fraud/fraud",
+    "pages/family/week/week",
+    "pages/family/dispatch/dispatch",
+    "pages/family/dishistory/dishistory",
+    "pages/family/health/health",
+    "pages/family/devices/devices",
+    "pages/family/science/science",
+    "pages/family/bind/bind",
+    "pages/family/auth/auth",
+    "pages/family/compliance/compliance",
+    "pages/family/ledger/ledger",
+    "pages/family/notify/notify",
+    "pages/family/privacy/privacy",
+    "pages/family/help/help",
+    "pages/family/ai-config/ai-config",
+    "pages/senior/home/home",
+    "pages/senior/meds/meds",
+    "pages/senior/guard/guard",
+    "pages/senior/service/service",
+    "pages/senior/history/history",
+    "pages/senior/ai/ai",
+    "pages/community/board/board",
+    "pages/community/ledger/ledger"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#123b7a",
+    "navigationBarTitleText": "常青·乐龄陪伴助手",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f2f5fa",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "tabBar": {
+    "color": "#94a3b8",
+    "selectedColor": "#f07b2b",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/family/home/home",
+        "text": "首页",
+        "iconPath": "images/home.png",
+        "selectedIconPath": "images/home-on.png"
+      },
+      {
+        "pagePath": "pages/family/alerts/alerts",
+        "text": "预警",
+        "iconPath": "images/alert.png",
+        "selectedIconPath": "images/alert-on.png"
+      },
+      {
+        "pagePath": "pages/family/me/me",
+        "text": "我的",
+        "iconPath": "images/user.png",
+        "selectedIconPath": "images/user-on.png"
+      }
+    ]
+  }
+}

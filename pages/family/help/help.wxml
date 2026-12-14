@@ -1,0 +1,19 @@
+<view class="page">
+  <view class="card list-card me-sec">
+    <view style="margin:0 0 12rpx;font-size:28rpx;font-weight:800">常见问题</view>
+    <view wx:for="{{faqs}}" wx:key="q" class="faq">
+      <view>{{index + 1}}. {{item.q}}</view>
+      <view>{{item.a}}</view>
+    </view>
+  </view>
+
+  <view class="card list-card me-sec" style="margin-top:20rpx">
+    <view style="margin:0 0 12rpx;font-size:28rpx;font-weight:800">意见与反馈</view>
+    <textarea class="field" placeholder="遇到的问题、想要的改进，写一句就行" value="{{fbText}}" bindinput="onInput" />
+    <view class="row-line" style="margin-top:18rpx">
+      <button class="btn btn-primary" style="height:72rpx" bindtap="submit">提交反馈</button>
+      <text class="tiny">本机已提交 {{mine}} 条</text>
+    </view>
+  </view>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

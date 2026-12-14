@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="card list-card">
+    <view class="me-row" style="border-bottom:0">
+      <text style="font-weight:800">🔒 我们怎么处理你的数据</text>
+    </view>
+    <view class="privacy-p">① <text>只保存文字</text>。语音在设备上转成文字后才发送，本系统不接收、不保存、不上传任何录音。</view>
+    <view class="privacy-p">② 数据存放于本机：绑定关系、预警摘要、提醒与派单记录；清理小程序数据会一并清除。</view>
+    <view class="privacy-p">③ 社区端仅在红色预警时看到必要字段（老人称呼、事件摘要、时间、最近位置）；蓝色私人提示不流转社区。</view>
+    <view class="privacy-p">④ 授权可在「授权管理」随时关闭，关闭即时生效，开关动作留痕可追溯。</view>
+    <view class="privacy-p">⑤ 不用于广告推送，不向第三方共享，不采集通讯录、相册与通话记录。</view>
+    <view class="privacy-p">⑥ 老人端可以自己叫上门服务，但不涉及任何付款：服务费一律由家属在家属端结账后，才转给派单员接单。</view>
+    <view class="privacy-p">⑦ 语音风险监测默认关闭，只有老人本人在「安全守护」里读完告知、勾选同意后才能开启；识别过程不保存录音与音频文件，只在识别到风险时生成文字预警。</view>
+  </view>
+  <view class="note" style="margin:16rpx 2rpx 0">如需删除已产生的摘要，可在对应页面逐条删除；清除本机数据会一并删除全部记录。</view>
+</view>

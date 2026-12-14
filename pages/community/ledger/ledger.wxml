@@ -1,0 +1,36 @@
+<view class="page">
+  <scroll-view scroll-x class="table-wrap" enhanced show-scrollbar="{{false}}">
+    <view class="ledger-table">
+      <view class="ledger-row ledger-head">
+        <text>编号</text><text>时间</text><text>老人</text><text>类型</text><text>级别</text>
+        <text>摘要</text><text>建议行动</text><text>来源</text><text>状态</text><text>创建时间</text>
+      </view>
+      <view wx:for="{{rows}}" wx:key="id" class="ledger-row">
+        <text class="mono">{{item.id}}</text>
+        <text>{{item.time}}</text>
+        <text>{{item.seniorName}}</text>
+        <text><text class="pill pill-blue">{{item.type}}</text></text>
+        <text><text class="lv-badge {{item.lvCls}}">{{item.lvLabel}}</text></text>
+        <text>{{item.summary}}</text>
+        <text>{{item.action}}</text>
+        <text>{{item.source}}</text>
+        <text><text class="st-pill {{item.stCls}}">{{item.status}}</text></text>
+        <text>{{item.createdAt || item.time}}</text>
+      </view>
+    </view>
+  </scroll-view>
+  <view class="note" style="margin-top:12rpx">蓝色私人提示不流转社区，故本台账不含蓝色事件；表格可左右滑动查看完整十列。</view>
+
+  <!-- 社区底部导航：看板 / 台账 -->
+  <view class="cnav">
+    <view class="cnav-item" bindtap="goBoard">
+      <text class="cnav-ico">📊</text><text>看板</text>
+    </view>
+    <view class="cnav-item on" bindtap="goLedger">
+      <text class="cnav-ico">📋</text><text>台账</text>
+    </view>
+  </view>
+
+  <!-- 悬浮客服入口 -->
+  <service-panel show="{{svcShow}}" role="community" bind:close="onSvcClose"  bind:open="goService" />
+</view>

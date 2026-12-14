@@ -1,0 +1,34 @@
+<view class="svc-mask" bindtap="goBack">
+  <view class="svc-panel" catchtap="noop">
+    <!-- 头部：标题 + 副标题 + 关闭 -->
+    <view class="svc-head">
+      <view class="svc-head-txt">
+        <view class="svc-title">家属客服</view>
+        <view class="tiny svc-sub">绑定、预警、语音与提醒都能问</view>
+      </view>
+      <view class="svc-x" bindtap="goBack">✕</view>
+    </view>
+
+    <!-- 消息区 -->
+    <view class="chat-wrap">
+      <view wx:if="{{!msgs.length}}" class="tiny">有事就问我，比如怎么绑定老人、预警怎么处理、语音怎么发。只答系统使用，不做病情判断。</view>
+      <block wx:for="{{msgs}}" wx:key="q">
+        <view class="bubble q">{{item.q}}</view>
+        <view class="bubble a">{{item.a}}</view>
+      </block>
+    </view>
+
+    <!-- 快捷问题 -->
+    <view class="comp-chips">
+      <view wx:for="{{quick}}" wx:key="*this" class="comp-chip" data-q="{{item}}" bindtap="pickQuick">{{item}}</view>
+    </view>
+
+    <!-- 输入行 -->
+    <view class="svc-foot">
+      <input class="field" placeholder="输入你的问题，回车发送" style="flex:1;min-width:0" value="{{input}}" bindinput="onInput" />
+      <button class="btn btn-primary" style="flex:none" bindtap="ask">发送</button>
+    </view>
+
+    <view class="note" style="margin-top:14rpx">客服不会读取老人隐私数据；涉及身体不适只提示就医或拨打 120。</view>
+  </view>
+</view>

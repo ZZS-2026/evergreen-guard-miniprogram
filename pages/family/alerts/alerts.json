@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "预警中心",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

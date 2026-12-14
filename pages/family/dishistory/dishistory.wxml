@@ -1,0 +1,43 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="sec-head">
+      <view>进行中派单</view>
+      <text class="pill pill-orange" style="margin-left:auto">共 {{active.length}} 单</text>
+    </view>
+    <view wx:if="{{!active.length}}" class="empty">暂无进行中的派单</view>
+    <view wx:for="{{active}}" wx:key="id" class="alert-card">
+      <view class="row-line" style="justify-content:space-between;gap:12rpx">
+        <text>{{item.type}}</text>
+        <text class="pill {{item.paid?'pill-green':'pill-red'}}">{{item.paid?'已结账 ':'待结账 '}}{{item.feeText}}</text>
+      </view>
+      <view class="tiny" style="margin-top:8rpx">预约 {{item.date}} {{item.time}} · 时长 {{item.dur}}</view>
+      <view class="tiny" style="margin-top:2rpx">对象 {{item.seniorName}} · {{item.worker ? '服务人员 ' + item.worker : '等待接单'}}</view>
+      <view wx:if="{{item.note}}" style="margin-top:8rpx;font-size:24rpx">备注 {{item.note}}</view>
+      <view class="row-line" style="margin-top:16rpx;gap:12rpx;flex-wrap:wrap">
+        <button wx:if="{{!item.paid}}" class="btn btn-orange" style="height:60rpx" data-id="{{item.id}}" bindtap="pay">核对并结账</button>
+        <button wx:if="{{item.status==='待接单'}}" class="btn btn-outline" style="height:60rpx" bindtap="urgent">催单</button>
+        <button wx:if="{{item.status==='已接单'||item.status==='服务中'}}" class="btn btn-primary" style="height:60rpx" data-id="{{item.id}}" bindtap="done">确认完成</button>
+        <button class="btn btn-danger" style="height:60rpx" data-id="{{item.id}}" bindtap="cancel">取消</button>
+      </view>
+    </view>
+
+    <view class="sec-head">
+      <view>历史派单</view>
+      <text class="pill pill-gray" style="margin-left:auto">共 {{hist.length}} 单</text>
+    </view>
+    <view wx:if="{{!hist.length}}" class="empty">暂无历史派单记录</view>
+    <view wx:for="{{hist}}" wx:key="id" class="alert-card">
+      <view class="row-line" style="justify-content:space-between;gap:12rpx">
+        <text>{{item.type}}</text>
+        <text class="pill pill-gray">{{item.status}}</text>
+      </view>
+      <view class="tiny" style="margin-top:8rpx">预约 {{item.date}} {{item.time}} · 时长 {{item.dur}} · {{item.feeText}}</view>
+      <view class="tiny" style="margin-top:2rpx">对象 {{item.seniorName}} · {{item.worker ? '服务人员 ' + item.worker : '—'}}</view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

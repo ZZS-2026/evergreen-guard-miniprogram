@@ -1,0 +1,39 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="card list-card">
+      <view style="margin:0 0 12rpx;font-size:28rpx;font-weight:800">提醒方式</view>
+      <view class="tiny" style="margin:0 0 18rpx">选一种推送到老人端的方式，点一下立即生效。</view>
+
+      <view class="me-row me-entry" data-mode="voice" bindtap="setMode">
+        <text>语音推送（直接念出来）</text>
+        <text class="me-entry-right">{{mode === 'voice' ? '已选择 ✓' : '切换'}}</text>
+      </view>
+      <view class="me-row me-entry" data-mode="message" bindtap="setMode">
+        <text>信息推送（只弹通知）</text>
+        <text class="me-entry-right">{{mode === 'message' ? '已选择 ✓' : '切换'}}</text>
+      </view>
+
+      <view class="me-row">
+        <text>老人端表现</text>
+        <text class="tiny">{{mode === 'voice' ? '弹出提醒卡，并按内容念一遍' : '只弹出文字提醒，不出声'}}</text>
+      </view>
+      <view class="tiny" style="margin:12rpx 2rpx 0">
+        {{mode === 'voice' ? '语音推送：老人端收到提醒时会念出来，也能点「再听一遍」重复听。' : '信息推送：老人端只弹一条文字，不念出来。'}}
+      </view>
+    </view>
+
+    <view class="card list-card" style="margin-top:20rpx">
+      <view style="margin:0 0 12rpx;font-size:28rpx;font-weight:800">语音安全守护</view>
+      <view class="me-row">
+        <text>当前状态</text>
+        <text class="pill {{voiceOn ? 'pill-green' : 'pill-gray'}}">{{voiceOn ? '已开启' : '未开启'}}</text>
+      </view>
+      <view class="tiny" style="margin:12rpx 2rpx 0">语音风险监测由老人本人在老人端「安全守护」里开启，家属不能代开，也不能代关。</view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

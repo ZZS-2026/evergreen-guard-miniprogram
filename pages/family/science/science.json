@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "养老科普",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

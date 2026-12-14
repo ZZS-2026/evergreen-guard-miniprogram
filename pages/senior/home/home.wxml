@@ -1,0 +1,72 @@
+<view class="page senior">
+  <block wx:if="{{!s}}">
+    <view class="empty">这台设备还没有绑定老人，请让家属先绑定</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <!-- 问候 -->
+    <view class="senior-hello">
+      <view>
+        <view>{{s.name}}，您好！</view>
+        <view>今天 {{today}} · 有事按下面的大按钮就行</view>
+      </view>
+    </view>
+
+    <!-- 提醒卡 -->
+    <view wx:if="{{first}}" class="rem-wrap">
+      <view wx:if="{{notifyMode==='voice'}}" class="card list-card">
+        <view class="row-line" style="justify-content:space-between;gap:16rpx">
+          <view class="pill pill-navy"><image class="push-ico push-ico-light" src="/images/ic-bell-white.svg" mode="aspectFit" /><text>语音提醒</text></view>
+          <text class="tiny">{{first.time}}</text>
+        </view>
+        <view class="rem-content">{{first.content}}</view>
+        <view class="row-line" style="margin-top:18rpx;gap:16rpx">
+          <button class="btn btn-primary" bindtap="replay"><image class="btn-ico" src="/images/ic-mic-white.svg" mode="aspectFit" /><text>再听一遍</text></button>
+          <text wx:if="{{remindCount>1}}" class="tiny">今天还有 {{remindCount-1}} 条</text>
+        </view>
+      </view>
+      <view wx:else class="push-card">
+        <view class="push-head"><image class="push-ico" src="/images/ic-bell.svg" mode="aspectFit" /><text>新的提醒</text><text>{{first.time}}</text></view>
+        <view class="push-body">{{first.content}}</view>
+        <text wx:if="{{remindCount>1}}" class="tiny">今天还有 {{remindCount-1}} 条提醒</text>
+      </view>
+    </view>
+
+    <view style="height:24rpx"></view>
+
+    <!-- 四大入口 -->
+    <view class="sbig-grid">
+      <view class="guard-entry" data-view="s_guard" bindtap="goPlaceholder">
+        <image class="gd-ico" src="/images/ic-shield.svg" mode="aspectFit" />
+        <view class="gd-txt">
+          <text>安全守护</text>
+          <text>{{guardOn ? '语音风险监测已开启' : '语音风险监测未开启 · 开关由您决定'}}</text>
+        </view>
+      </view>
+
+      <view class="med-entry" data-view="s_meds" bindtap="goPlaceholder">
+        <image class="md-ico" src="/images/ic-file.svg" mode="aspectFit" />
+        <view class="md-txt">
+          <text>用药清单</text>
+          <text>一天几次、每次几片，都写在这儿</text>
+        </view>
+      </view>
+
+      <view class="svc-entry" data-view="s_service" bindtap="goPlaceholder">
+        <image class="se-ico" src="/images/ic-users.svg" mode="aspectFit" />
+        <view class="se-txt">
+          <text>上门服务</text>
+          <text>陪诊 · 做饭 · 打扫，点一下就叫人来</text>
+        </view>
+      </view>
+
+      <view class="ai-entry" data-view="ai_companion" bindtap="goPlaceholder">
+        <image class="ai-ico" src="/images/ic-bot.svg" mode="aspectFit" />
+        <view class="ai-entry-txt">
+          <text>AI 小助手</text>
+          <text>不舒服、忘吃药、有点害怕，跟我说一声</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

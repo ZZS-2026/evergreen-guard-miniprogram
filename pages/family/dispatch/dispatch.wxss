@@ -1,0 +1,7 @@
+/* 预约表单字段文字水平、垂直居中 */
+.form-grid .field {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,51 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人，请前往「绑定管理」新增绑定</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="card list-card">
+      <view class="row-line" style="justify-content:space-between;gap:16rpx;flex-wrap:wrap">
+        <text class="pill pill-navy">共 {{list.length}} 项</text>
+        <view class="remind-top-actions">
+          <button class="btn btn-primary" bindtap="toggleForm">＋ 新建任务</button>
+        </view>
+      </view>
+
+      <view wx:if="{{showForm}}" class="form-grid">
+        <view class="form-item">
+          <label>提醒时间</label>
+          <input class="field" placeholder="如：每天 08:00" data-key="fTime" value="{{fTime}}" bindinput="onInput" />
+        </view>
+        <view class="form-item">
+          <label>提醒内容</label>
+          <input class="field" placeholder="如：服用降压药" data-key="fContent" value="{{fContent}}" bindinput="onInput" />
+        </view>
+        <view class="row-line" style="justify-content:flex-end;gap:12rpx">
+          <button class="btn btn-outline" style="height:64rpx" bindtap="toggleForm">取消</button>
+          <button class="btn btn-orange" style="height:64rpx" bindtap="addReminder">确认新建</button>
+        </view>
+      </view>
+
+      <view class="divider"></view>
+
+      <block wx:if="{{list.length}}">
+        <view wx:for="{{list}}" wx:key="id" class="remind-item">
+          <view class="remind-body">
+            <view class="row-line" style="gap:12rpx">
+              <text class="pill pill-blue">{{item.time}}</text>
+              <text class="pill pill-gray">{{item.status}}</text>
+            </view>
+            <view class="remind-content">{{item.content}}</view>
+          </view>
+          <view class="remind-actions">
+            <button class="btn btn-outline" disabled="{{rewriting === item.id}}" bindtap="rewrite">{{rewriting === item.id ? '改写中…' : '改写老人版'}}</button>
+            <button class="btn btn-danger" data-id="{{item.id}}" bindtap="delReminder">删除</button>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="tiny" style="padding:12rpx 0">暂无提醒，可点击「新建任务」添加</view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

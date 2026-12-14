@@ -1,0 +1,44 @@
+<view class="page senior">
+  <!-- 预约表单 -->
+  <view class="card list-card">
+    <view class="row-line" style="justify-content:space-between;gap:16rpx;flex-wrap:wrap">
+      <text class="pill pill-navy">上门服务预约</text>
+      <button class="btn btn-outline" style="height:60rpx" bindtap="goHistory">📁 历史记录</button>
+    </view>
+
+    <view class="dis-tabs">
+      <view wx:for="{{types}}" wx:key="k" class="action-tab {{type===item.k?'on':''}}" data-type="{{item.k}}" bindtap="pickType">
+        <text class="at-ico">{{item.icon}}</text>
+        <text>{{item.k}}</text>
+        <text>{{item.desc}}</text>
+      </view>
+    </view>
+
+    <view class="form-grid">
+      <view class="form-item">
+        <label>预约日期</label>
+        <picker mode="date" value="{{date}}" bindchange="onDate">
+          <view class="field">{{date}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <label>上门时间</label>
+        <input class="field" type="time" value="{{time}}" bindchange="onTime" />
+      </view>
+      <view class="form-item">
+        <label>预计时长</label>
+        <picker range="{{durOptions}}" value="{{0}}" bindchange="onDur">
+          <view class="field">{{dur}}</view>
+        </picker>
+      </view>
+      <view class="form-item">
+        <label>备注（选填）</label>
+        <input class="field" placeholder="如：需要轮椅、老人忌口、复诊" value="{{note}}" bindinput="onNote" />
+      </view>
+    </view>
+
+    <view class="row-line" style="justify-content:center;gap:16rpx;margin-top:24rpx">
+      <button class="btn btn-orange" style="height:72rpx;width:100%" bindtap="submit">＋ 提交派单</button>
+    </view>
+  </view>
+</view>

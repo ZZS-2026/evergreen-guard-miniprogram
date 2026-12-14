@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "模型网关设置",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "合规检查",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

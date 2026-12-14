@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "社区台账",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

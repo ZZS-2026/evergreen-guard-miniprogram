@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "提醒与任务",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

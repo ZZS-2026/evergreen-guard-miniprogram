@@ -1,0 +1,133 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人，请前往「绑定管理」新增绑定</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <!-- 老人信息栏 -->
+    <view class="card info-bar">
+      <view class="info-left">
+        <view class="avatar">{{s.name[0]}}</view>
+        <view class="info-meta">
+          <view class="info-row">
+            <text class="info-name">{{s.name}}</text>
+            <text class="pill pill-blue">{{s.id}}</text>
+            <text class="pill pill-green">✓ 已绑定 · 静默守护中</text>
+          </view>
+          <view class="info-addr">{{s.address}} · 社区 {{s.community}} · {{s.device}}</view>
+        </view>
+      </view>
+      <view class="info-right">
+        <text class="pill pill-green">晨起：{{s.wake}}</text>
+        <text class="pill pill-orange">预警：{{risky}} 项待关爱</text>
+        <view class="switch-wrap">
+          <view class="switch-btn" bindtap="toggleMenu">切换老人 ▾</view>
+          <view wx:if="{{menuOpen}}" class="switch-menu">
+            <view wx:for="{{seniors}}" wx:key="id" class="menu-item {{item.id===s.id?'on':''}}" data-id="{{item.id}}" bindtap="switchSenior">
+              <text>{{item.name}}</text>
+              <text class="pill pill-blue">{{item.id}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 近 7 天守护概览 -->
+    <view class="sec-head">
+      <view>近 7 天守护概览</view>
+      <text class="note">按当前守护数据实时汇总</text>
+    </view>
+    <view class="grid-sq">
+      <view class="card stat sq">
+        <text class="stat-label">服药完成率</text>
+        <view class="stat-value">{{pct}}%</view>
+        <view class="bar"><i style="width:{{pct}}%"></i></view>
+        <text class="note">{{taken}}/{{dietCount}} 餐已确认按时服药</text>
+      </view>
+      <view class="card stat sq alert-entry" bindtap="goAlerts">
+        <text class="stat-label">风险事件</text>
+        <view class="stat-value">{{risky}}<text>件</text></view>
+        <text class="note">黄色/红色累计，蓝色提示不计入</text>
+      </view>
+    </view>
+
+    <!-- 功能直达 -->
+    <view class="sec-head">
+      <view>家属守护功能直达</view>
+      <text class="note">点击进入对应独立页面</text>
+    </view>
+    <view class="hc-grid">
+      <view class="hc-card" data-view="f_reminder" bindtap="goPlaceholder">
+        <view class="hc-top">
+          <view class="hc-ico">🔔</view>
+        </view>
+        <view class="hc-title">提醒与任务</view>
+        <view class="hc-value">{{remindPending}}<text>条待确认</text></view>
+        <view class="hc-chart">
+          <view class="hc-pills">
+            <text wx:for="{{remTimes}}" wx:key="*this" class="hc-pill">{{item}}</text>
+          </view>
+        </view>
+        <view class="hc-foot"><text>今天 {{remindTotal}} 个提醒 · 定时播报</text></view>
+      </view>
+
+      <view class="hc-card" data-view="f_fraud" bindtap="goPlaceholder">
+        <view class="hc-top">
+          <view class="hc-ico">🚨</view>
+        </view>
+        <view class="hc-title">反诈记录</view>
+        <view class="hc-value">{{fraudCount}}<text>项警报</text></view>
+        <view class="hc-chart">
+          <view class="hc-cal-f">
+            <text wx:for="{{fraudCells}}" wx:key="index" class="hc-cell {{item}}"></text>
+          </view>
+        </view>
+        <view class="hc-foot"><text>电话核实 · 风险话术拦截</text></view>
+      </view>
+
+      <view class="hc-card" data-view="f_week" bindtap="goPlaceholder">
+        <view class="hc-top">
+          <view class="hc-ico">📋</view>
+        </view>
+        <view class="hc-title">AI 状态周报</view>
+        <view class="hc-value">本周<text>平安小结</text></view>
+        <view class="hc-chart">
+          <view class="hc-cal-w">
+            <text wx:for="{{weekCells}}" wx:key="index" class="hc-ring {{item === '!' ? 'warn' : ''}}">{{item}}</text>
+          </view>
+        </view>
+        <view class="hc-foot"><text>每周汇总 · 风险趋势</text></view>
+      </view>
+
+      <view class="hc-card" data-view="f_dispatch" bindtap="goPlaceholder">
+        <view class="hc-top">
+          <view class="hc-ico">🧑‍🤝‍🧑</view>
+        </view>
+        <view class="hc-title">上门派单</view>
+        <view class="hc-value">{{disTodo}}<text>单待处理</text></view>
+        <view class="hc-chart">
+          <view class="hc-steps">
+            <block wx:for="{{[0,1,2,3]}}" wx:key="*this">
+              <text class="hc-node {{item < stepCur ? 'done' : item === stepCur ? 'cur' : ''}}"></text>
+              <text wx:if="{{item < 3}}" class="hc-bar {{item < stepCur ? 'done' : ''}}"></text>
+            </block>
+          </view>
+        </view>
+        <view class="hc-foot"><text>陪诊 · 做饭 · 保洁</text></view>
+      </view>
+
+      <view class="hc-card" data-view="f_health" bindtap="goPlaceholder">
+        <view class="hc-top">
+          <view class="hc-ico">❤️</view>
+        </view>
+        <view class="hc-title">健康监测</view>
+        <view class="hc-value">{{hrLast}}<text>次/分钟</text></view>
+        <view class="hc-chart">
+          <canvas type="2d" id="homeHr" class="home-hr-canvas" hidden="{{svcShow}}"></canvas>
+        </view>
+        <view class="hc-foot"><text>{{hrConnected ? '手环在线' : '设备未连接'}}</text></view>
+      </view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose" bind:open="goService" />
+</view>

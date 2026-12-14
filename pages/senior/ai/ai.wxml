@@ -1,0 +1,44 @@
+<view class="page senior">
+  <view class="card list-card">
+    <!-- 头部：绿点 + 标题 + 关闭 -->
+    <view class="ai-head">
+      <view class="comp-hero">
+        <view class="dot"></view>
+        <text>AI 小助手</text>
+      </view>
+      <view class="ai-close" bindtap="goBack">✕</view>
+    </view>
+    <view class="tiny ai-sub">有事跟我说，我帮您找人帮忙</view>
+    <view class="ai-divider"></view>
+
+    <!-- 对话消息 -->
+    <view wx:if="{{asked}}" class="tiny asked-line">您说：<text class="asked-text">{{asked}}</text></view>
+    <view wx:if="{{busy}}" class="comp-reply">小助手正在想…</view>
+    <view wx:if="{{reply}}" class="comp-reply">
+      <view>{{reply}}</view>
+    </view>
+    <view wx:if="{{reply}}" class="comp-actions">
+      <button class="btn btn-orange" bindtap="notify">💬 告诉家人</button>
+      <button class="btn btn-outline" bindtap="remind">🔔 只记个提醒</button>
+    </view>
+
+    <!-- 语音与快捷问 -->
+    <view class="tiny hold-tip">按住绿色按钮说话，也可以点一句话直接问我</view>
+    <view class="hold-btn {{recording ? 'active' : ''}}" bindtouchstart="startRecord" bindtouchend="stopRecord" bindtouchcancel="stopRecord">
+      <text class="hold-ico">🎤</text>
+      <text>按住说话</text>
+    </view>
+    <view wx:if="{{recording}}" class="rec-panel">松手后我会回应您</view>
+
+    <view class="comp-chips">
+      <view wx:for="{{quick}}" wx:key="*this" class="comp-chip" data-text="{{item}}" bindtap="pickQuick">{{item}}</view>
+    </view>
+
+    <view class="row-line hold-input">
+      <input class="field" placeholder="也可以打字告诉我" style="flex:1;min-width:0" value="{{input}}" bindinput="onInput" />
+      <button class="btn btn-primary" style="flex:none" bindtap="ask">发送</button>
+    </view>
+
+    <view class="comp-note" style="margin-top:16rpx">这里的麦克风只在您按住说话时用一次，把说的话转成文字，不保存录音，也不会一直听着。「安全守护」里那个语音风险监测是另一套，由您在那边单独开关，和这里互不影响。我只帮您判断该找谁帮忙，不做看病诊断，也不会替您下结论。遇到紧急情况请直接打 120。</view>
+  </view>
+</view>

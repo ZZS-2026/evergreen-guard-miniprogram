@@ -1,0 +1,13 @@
+.page { padding-bottom: calc(130rpx + env(safe-area-inset-bottom)); }
+.ledger-table { min-width: 1500rpx; }
+.ledger-row {
+  display: grid;
+  grid-template-columns: 180rpx 180rpx 140rpx 140rpx 150rpx 260rpx 260rpx 150rpx 140rpx 200rpx;
+  gap: 12rpx;
+  padding: 18rpx 20rpx;
+  border-bottom: 1rpx solid var(--line-2);
+  align-items: center;
+  font-size: 23rpx;
+}
+.ledger-head { background: var(--soft); font-weight: 800; color: var(--muted); }
+.mono { font-family: monospace; }

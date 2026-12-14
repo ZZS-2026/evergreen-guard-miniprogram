@@ -1,0 +1,35 @@
+<view class="page senior">
+  <block wx:if="{{!s}}">
+    <view class="empty">暂无服务记录</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="sec-head">
+      <view>进行中的服务</view>
+      <text class="pill pill-orange" style="margin-left:auto">共 {{active.length}} 单</text>
+    </view>
+    <view wx:if="{{!active.length}}" class="empty">暂无进行中的服务</view>
+    <view wx:for="{{active}}" wx:key="id" class="alert-card">
+      <view class="row-line" style="justify-content:space-between;gap:12rpx">
+        <text>{{item.type}}</text>
+        <text class="pill {{item.paid?'pill-green':'pill-red'}}">{{item.st}} {{item.feeText}}</text>
+      </view>
+      <view class="tiny" style="margin-top:8rpx">预约 {{item.date}} {{item.time}} · 时长 {{item.dur}}</view>
+      <view wx:if="{{item.note}}" style="margin-top:8rpx;font-size:27rpx">备注 {{item.note}}</view>
+    </view>
+
+    <view class="sec-head">
+      <view>历史服务</view>
+      <text class="pill pill-gray" style="margin-left:auto">共 {{hist.length}} 单</text>
+    </view>
+    <view wx:if="{{!hist.length}}" class="empty">暂无历史服务记录</view>
+    <view wx:for="{{hist}}" wx:key="id" class="alert-card">
+      <view class="row-line" style="justify-content:space-between;gap:12rpx">
+        <text>{{item.type}}</text>
+        <text class="pill pill-gray">{{item.st}}</text>
+      </view>
+      <view class="tiny" style="margin-top:8rpx">预约 {{item.date}} {{item.time}} · 时长 {{item.dur}} · {{item.feeText}}</view>
+      <view wx:if="{{item.note}}" style="margin-top:6rpx;font-size:27rpx">备注 {{item.note}}</view>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,49 @@
+<!-- 可拖拽悬浮球：按住拖动到任意位置，轻点打开客服面板 -->
+<view
+  class="svc-fab"
+  style="left:{{fabLeft}}px; top:{{fabTop}}px"
+  bindtouchstart="onFabStart"
+  bindtouchmove="onFabMove"
+  bindtouchend="onFabEnd"
+  bindtap="onFabTap"
+>
+  <view class="svc-bar"></view><view class="svc-bar"></view>
+</view>
+
+<view wx:if="{{show}}" class="svc-mask" bindtap="close">
+  <view class="svc-panel" catchtap="noop">
+    <!-- 头部 -->
+    <view class="svc-head">
+      <view class="svc-head-txt">
+        <view class="svc-title">{{cfg.title}}</view>
+        <view class="svc-sub">{{cfg.sub}}</view>
+      </view>
+      <view class="svc-x" bindtap="close">✕</view>
+    </view>
+
+    <!-- 消息区 -->
+    <view class="chat-wrap">
+      <view wx:if="{{!msgs.length}}" class="svc-welcome">{{cfg.welcome}}</view>
+      <block wx:for="{{msgs}}" wx:key="q">
+        <view class="bubble q">{{item.q}}</view>
+        <view class="bubble a">
+          <view>{{item.a}}</view>
+          <view wx:if="{{cfg.canHear}}" class="hear-btn" data-a="{{item.a}}" bindtap="hearReply">🔊 听一遍</view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 快捷问题 -->
+    <view class="comp-chips">
+      <view wx:for="{{quick}}" wx:key="*this" class="comp-chip" data-q="{{item}}" bindtap="pickQuick">{{item}}</view>
+    </view>
+
+    <!-- 输入行 -->
+    <view class="svc-foot">
+      <input class="svc-field" placeholder="输入你的问题，回车发送" value="{{input}}" bindinput="onInput" />
+      <button class="svc-send" bindtap="ask">发送</button>
+    </view>
+
+    <view class="svc-note">{{cfg.note}}</view>
+  </view>
+</view>

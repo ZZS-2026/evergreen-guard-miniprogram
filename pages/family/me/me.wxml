@@ -1,0 +1,71 @@
+<view class="page">
+  <view class="card me-head">
+    <view class="me-avatar">{{acc.familyName[0]}}</view>
+    <view class="me-meta">
+      <view class="me-name">{{acc.familyName}}</view>
+      <view class="me-sub">
+        <text class="pill pill-blue">家属</text>
+        <text class="tiny">{{acc.phone}}</text>
+      </view>
+    </view>
+    <button class="btn btn-outline me-edit" bindtap="edit">✏️ 编辑资料</button>
+  </view>
+
+  <view class="sec-head me-sec"><view>绑定、授权与提醒</view></view>
+  <view class="me-links">
+    <view class="me-link" data-url="/pages/family/bind/bind" bindtap="go">
+      <view class="me-lk-ico">🔗</view>
+      <view class="me-lk-main">
+        <view class="me-lk-name">绑定老人</view>
+        <view class="me-lk-desc">已绑定老人与新增绑定</view>
+      </view>
+      <view class="me-lk-right">{{seniorCount}} 位 ›</view>
+    </view>
+
+    <view class="me-link" data-url="/pages/family/devices/devices" bindtap="go">
+      <view class="me-lk-ico">💙</view>
+      <view class="me-lk-main">
+        <view class="me-lk-name">绑定设备</view>
+        <view class="me-lk-desc">跌倒雷达、摄像头、一键呼叫</view>
+      </view>
+      <view class="me-lk-right">{{devCount}} 台设备 ›</view>
+    </view>
+
+    <view class="me-link" data-url="/pages/family/auth/auth" bindtap="go">
+      <view class="me-lk-ico">🛡️</view>
+      <view class="me-lk-main">
+        <view class="me-lk-name">授权管理</view>
+        <view class="me-lk-desc">社区风险工单授权</view>
+      </view>
+      <view class="me-lk-right">{{anyAuth ? '已授权' : '未授权'}} ›</view>
+    </view>
+
+    <view class="me-link" data-url="/pages/family/notify/notify" bindtap="go">
+      <view class="me-lk-ico">🔔</view>
+      <view class="me-lk-main">
+        <view class="me-lk-name">老人端提醒</view>
+        <view class="me-lk-desc">语音推送或信息推送</view>
+      </view>
+      <view class="me-lk-right">{{mode === 'voice' ? '语音推送' : '信息推送'}} ›</view>
+    </view>
+  </view>
+
+  <view class="card list-card me-sec">
+    <view class="me-sec-title">账号与安全</view>
+    <view class="me-row"><text>家属身份</text><text class="pill pill-green">家属</text></view>
+    <view class="me-row"><text>数据存储</text><text class="tiny">本机浏览器</text></view>
+    <view class="me-row me-entry" data-url="/pages/family/ai-config/ai-config" bindtap="go">
+      <text>语音与 AI 网关</text><text class="me-entry-right">在线配置 ›</text>
+    </view>
+    <view class="me-row me-entry" data-url="/pages/family/privacy/privacy" bindtap="go">
+      <text>隐私说明</text><text class="me-entry-right">只存文字 ›</text>
+    </view>
+    <view class="me-row me-entry" data-url="/pages/family/help/help" bindtap="go">
+      <text>帮助与反馈</text><text class="me-entry-right">24h 内回复 ›</text>
+    </view>
+    <view class="me-row me-entry" bindtap="logout">
+      <text>退出登录</text><text class="me-entry-right">›</text>
+    </view>
+  </view>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

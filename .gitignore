@@ -1,0 +1,19 @@
+# 微信小程序本地私有配置（个人覆盖项，不入库）
+project.private.config.json
+
+# 依赖
+node_modules/
+package-lock.json
+
+# 日志与临时文件
+*.log
+*.tmp
+screen*.png
+crop*.png
+verify*.png
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

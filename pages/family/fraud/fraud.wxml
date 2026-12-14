@@ -1,0 +1,28 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人，请前往「绑定管理」新增绑定</view>
+  </block>
+  <block wx:if="{{s}}">
+    <view wx:if="{{!list.length}}" class="empty">暂无反诈记录</view>
+    <view wx:for="{{list}}" wx:key="id" class="alert-card">
+      <view class="ac-head">
+        <text class="lv-badge {{item.lvCls}}">{{item.lvLabel}}</text>
+        <text class="ac-name">{{item.title}}</text>
+        <text class="ac-time">🕐 {{item.time}}</text>
+      </view>
+      <view class="ac-summary">{{item.detail}}</view>
+      <view class="ac-foot">
+        <text class="pill pill-gray">{{item.channel}}</text>
+        <text class="pill pill-green">{{item.status}}</text>
+      </view>
+      <view class="fraud-actions">
+        <button
+          wx:for="{{actions}}" wx:for-item="a" wx:key="*this"
+          class="btn {{item.status===a?'btn-primary':'btn-outline'}}"
+          data-id="{{item.id}}" data-kind="{{a}}" bindtap="setAction"
+        >{{a}}</button>
+      </view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

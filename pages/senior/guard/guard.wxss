@@ -1,0 +1,5 @@
+.fn-ico {
+  width: 80rpx; height: 80rpx; flex: none; border-radius: 24rpx;
+  background: var(--navy-soft); display: flex; align-items: center; justify-content: center; font-size: 38rpx;
+}
+.g-line { margin-top: 16rpx; font-size: 25rpx; line-height: 1.75; color: #475569; }

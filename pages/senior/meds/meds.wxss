@@ -1,0 +1,2 @@
+.med-name { margin-top: 14rpx; font-size: 32rpx; font-weight: 800; }
+.med-dose { margin-top: 6rpx; color: var(--muted); font-size: 25rpx; }

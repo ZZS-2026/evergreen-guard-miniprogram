@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="entry-grid">
+    <view wx:for="{{list}}" wx:key="id" class="card list-card">
+      <view class="row-line" style="gap:12rpx">
+        <text class="info-name" style="font-size:28rpx;font-weight:800">{{item.name}}</text>
+        <text class="pill pill-blue">{{item.id}}</text>
+        <text class="pill {{item.authorized ? 'pill-green' : 'pill-gray'}}">{{item.authorized ? '已授权社区' : '未授权社区'}}</text>
+      </view>
+      <view class="tiny" style="margin-top:10rpx">{{item.address}} · 社区 {{item.community}} · {{item.device}}</view>
+      <view class="tiny" style="margin-top:4rpx">晨起状态：{{item.wake}}</view>
+    </view>
+  </view>
+
+  <view class="card" style="margin-top:24rpx;padding:26rpx">
+    <view style="margin:0 0 16rpx;font-size:28rpx;font-weight:800">新增绑定</view>
+    <view class="form-grid">
+      <view class="form-item">
+        <label>老人称呼</label>
+        <input class="field" placeholder="如：李叔叔" value="{{fName}}" bindinput="onName" />
+      </view>
+      <view class="form-item">
+        <label>老人设备编号</label>
+        <input class="field" placeholder="如：MOCK-A03" value="{{fDevice}}" bindinput="onDevice" />
+      </view>
+      <view class="form-item">
+        <label>关系类型</label>
+        <picker range="{{rels}}" value="{{0}}" bindchange="onRel">
+          <view class="field">{{rel}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="row-line" style="margin-top:20rpx;justify-content:flex-end">
+      <button class="btn btn-orange" style="height:72rpx" bindtap="addBinding">＋ 确认新增绑定</button>
+    </view>
+  </view>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

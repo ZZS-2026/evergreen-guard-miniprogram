@@ -1,0 +1,45 @@
+<view class="page">
+  <block wx:if="{{!s}}">
+    <view class="empty">当前账号尚未绑定老人</view>
+  </block>
+  <block wx:if="{{s && w}}">
+    <view class="card">
+      <view class="row-line" style="justify-content:space-between;gap:16rpx;flex-wrap:wrap">
+        <text class="pill pill-navy">🤖 平安小结</text>
+        <text class="pill {{gradeCls}}">{{w.grade}}</text>
+      </view>
+      <view class="grid-3" style="margin-top:20rpx;gap:16rpx">
+        <view class="card stat">
+          <text class="stat-label">风险事件</text>
+          <view class="stat-value">{{w.stats.total}}<text>条</text></view>
+          <text class="note">红 {{w.stats.red}} / 黄 {{w.stats.yellow}} / 蓝 {{w.stats.blue}}</text>
+        </view>
+        <view class="card stat">
+          <text class="stat-label">服药确认</text>
+          <view class="stat-value">{{w.stats.taken}}<text>/{{w.stats.diets}}</text></view>
+          <text class="note">按时服药餐次</text>
+        </view>
+      </view>
+
+      <view class="divider"></view>
+      <view wx:if="{{aiBusy}}" class="tiny" style="margin:12rpx 0">AI 正在整理本周小结…</view>
+      <view wx:if="{{aiNote}}" class="ai-card" style="margin-top:12rpx">
+        <view class="ai-head">🤖 AI 点评</view>
+        <view class="ai-brief">{{aiNote}}</view>
+      </view>
+
+      <view wx:for="{{w.paras}}" wx:key="*this" style="margin:12rpx 0;font-size:27rpx;line-height:1.8">{{item}}</view>
+
+      <view class="sec-head"><view>下周建议</view></view>
+      <view wx:for="{{w.sug}}" wx:key="*this" class="record-row">
+        <view class="record-main">· {{item}}</view>
+      </view>
+
+      <view class="row-line" style="margin-top:24rpx;gap:16rpx;flex-wrap:wrap">
+        <button class="btn btn-primary" style="height:72rpx" bindtap="regen">重新生成</button>
+      </view>
+      <view class="note" style="margin-top:16rpx">小结依据本周提醒、服药、饮食与预警记录生成，蓝色私人提示只进入家属小结。</view>
+    </view>
+  </block>
+  <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
+</view>

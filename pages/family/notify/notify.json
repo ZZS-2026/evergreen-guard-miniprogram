@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "老人端提醒",
+  "usingComponents": {
+    "service-panel": "/components/service-panel/service-panel"
+  }
+}

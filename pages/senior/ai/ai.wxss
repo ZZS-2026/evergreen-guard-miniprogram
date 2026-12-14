@@ -1,0 +1,33 @@
+/* 头部 */
+.ai-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6rpx; }
+.comp-hero { display: flex; align-items: center; gap: 14rpx; }
+.comp-hero .dot { width: 20rpx; height: 20rpx; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 6rpx #16a34a2e; flex: none; }
+.comp-hero text { color: #1e2a3a; font-size: 36rpx; font-weight: 800; }
+.ai-close { width: 56rpx; height: 56rpx; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 34rpx; line-height: 1; }
+.ai-sub { margin: 4rpx 0 0; }
+.ai-divider { height: 1px; background: #eef2f8; margin: 16rpx 0; }
+
+/* 对话消息 */
+.asked-line { margin: 0 0 6rpx; }
+.asked-text { font-size: 32rpx; color: #123b7a; font-weight: 700; }
+.comp-reply { background: #f1f5f9; border-radius: 22rpx; padding: 22rpx 24rpx; font-size: 30rpx; line-height: 1.8; }
+.comp-reply p { margin: 0; }
+.comp-actions { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 20rpx; }
+
+/* 按住说话大按钮 */
+.hold-tip { margin: 4rpx 0 16rpx; }
+.hold-btn { color: #fff; background: #16a34a; border-radius: 16rpx; min-height: 104rpx; display: flex; align-items: center; justify-content: center; gap: 16rpx; font-size: 36rpx; font-weight: 800; touch-action: manipulation; }
+.hold-btn.active { background: #15803d; box-shadow: inset 0 0 0 4rpx #ffffff59; }
+.hold-ico { font-size: 40rpx; line-height: 1; }
+.rec-panel { color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10rpx; margin-top: 16rpx; padding: 14rpx 20rpx; font-size: 28rpx; font-weight: 700; }
+
+/* 快捷问题胶囊 */
+.comp-chips { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 20rpx; }
+.comp-chip { background: #fff; border: 1.5rpx solid #c7d6ee; color: #123b7a; border-radius: 999px; min-height: 72rpx; padding: 0 30rpx; font-size: 30rpx; font-weight: 700; display: flex; align-items: center; }
+
+/* 输入行 */
+.hold-input { gap: 16rpx; margin-top: 20rpx; }
+.hold-input .field { flex: 1; min-width: 0; height: 80rpx; font-size: 30rpx; }
+.hold-input .btn-primary { flex: none; height: 80rpx; }
+
+.comp-note { color: var(--muted); font-size: 22rpx; line-height: 1.7; }
