@@ -288,10 +288,11 @@ function recognize(bufOrPath, cuid) {
       socket = wx.connectSocket({
         url: cfg.ASR_WS,
         header: { Authorization: 'Bearer ' + key },
-        fail: function (e) { fail(e || new Error('语音连接失败'), 'network'); }
+        fail: function (e) { console.log('[asr] connectSocket fail:', e && (e.errMsg || e)); fail(e || new Error('语音连接失败'), 'network'); }
       });
 
       socket.onOpen(function () {
+        console.log('[asr] ws onOpen 已连上');
         // 兜底：若 session 事件迟迟不下发，也在短暂延迟后发送音频
         setTimeout(function () { if (!ready) sendAudio(); }, 500);
       });
@@ -299,6 +300,7 @@ function recognize(bufOrPath, cuid) {
       socket.onMessage(function (msg) {
         var ev;
         try { ev = JSON.parse(msg.data); } catch (e) { return; }
+        console.log('[asr] 收到事件:', ev && ev.type, (ev && ev.error) ? JSON.stringify(ev.error) : '');
         if (ev.type === 'session.created') {
           // 下发转写指令（普通话 / 方言原样保留，不翻译、不输出英文）；并显式声明音频格式 16k/16bit/单声道
           socket.send({
@@ -328,8 +330,9 @@ function recognize(bufOrPath, cuid) {
         }
       });
 
-      socket.onError(function (e) { fail(e || new Error('语音识别失败'), 'network'); });
-      socket.onClose(function () {
+      socket.onError(function (e) { console.log('[asr] ws onError:', e && (e.errMsg || e)); fail(e || new Error('语音识别失败'), 'network'); });
+      socket.onClose(function (e) {
+        console.log('[asr] ws onClose:', e && (e.code || e.reason), 'wasClean=', e && e.wasClean);
         if (fullText) succeed(fullText.trim());
         else if (!done) fail(new Error('语音连接已断开'), 'network');
       });
