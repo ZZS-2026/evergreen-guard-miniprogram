@@ -22,7 +22,12 @@ var DIS_TYPES = [
 var DEVICE_TYPES = {
   radar: { name: '毫米波跌倒雷达', source: '跌倒雷达', desc: '不拍画面，靠无线电波识别跌倒、久未活动' },
   camera: { name: '智能摄像头', source: '智能摄像头', desc: '只上报跌倒、久未活动事件，不保存画面' },
-  sos: { name: '一键呼叫器', source: '一键呼叫', desc: '按下按钮或拉绳，立即呼叫家属' }
+  sos: { name: '一键呼叫器', source: '一键呼叫', desc: '按下按钮或拉绳，立即呼叫家属' },
+  band: { name: '智能手环', source: '智能手环', desc: '佩戴监测心率、血氧、步数与睡眠，异常及时提醒' },
+  watch: { name: '智能手表', source: '智能手表', desc: '佩戴监测心率、血氧、定位与紧急呼叫' },
+  speaker: { name: '守护音箱', source: '守护音箱', desc: '语音呼叫与日常陪伴，识别跌倒、久呼不应' },
+  phone: { name: '智能话机', source: '智能话机', desc: '拦截疑似诈骗推销来电，记录通话风险' },
+  door: { name: '门磁传感器', source: '门磁传感器', desc: '监测房门开关，长时间未开门及时提醒' }
 };
 
 function pad(n) { return n < 10 ? '0' + n : '' + n; }

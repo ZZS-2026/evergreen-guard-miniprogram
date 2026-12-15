@@ -27,7 +27,7 @@ Page({
     if (!acc) { this.setData({ acc: null }); return; }
     var seniors = db.seniors.filter(function (s) { return acc.seniorIds.indexOf(s.id) >= 0; });
     var s = seniors[0] || null;
-    var devCount = s ? store.devicesOf(db, s.id).length : 0;
+    var devCount = s ? store.devicesOf(db, s.id).length + db.wearables.filter(function (w) { return w.seniorId === s.id; }).length : 0;
     var authOn = seniors.filter(function (x) { return x.authorized; }).length;
     this.setData({
       acc: acc,

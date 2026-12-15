@@ -10,3 +10,66 @@
   white-space: nowrap;
   justify-content: center;
 }
+
+/* 头部：标题 + 添加按钮两端对齐 */
+.dev-head {
+  justify-content: space-between;
+  align-items: center;
+}
+.dev-add-btn {
+  height: 60rpx;
+  padding: 0 24rpx;
+  font-size: 26rpx;
+}
+/* 卡片右上角删除按钮 */
+.dev-del {
+  color: #dc2626;
+  font-size: 24rpx;
+  padding: 6rpx 14rpx;
+  border: 1rpx solid #f2a5a5;
+  border-radius: 12rpx;
+  white-space: nowrap;
+}
+
+/* 新增设备表单 */
+.dev-form {
+  margin-bottom: 16rpx;
+  padding: 26rpx;
+}
+.dev-form-title {
+  font-size: 28rpx;
+  font-weight: 800;
+}
+.dev-form-grid {
+  grid-template-columns: 1fr;
+}
+/* 编号行：输入框 + 扫码按钮 */
+.sn-row {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+}
+.sn-input {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+.sn-scan {
+  height: 80rpx;
+  padding: 0 24rpx;
+  font-size: 26rpx;
+  white-space: nowrap;
+}
+.dev-form-actions {
+  margin-top: 20rpx;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.dev-form-actions .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 60rpx;
+  white-space: nowrap;
+  justify-content: center;
+}

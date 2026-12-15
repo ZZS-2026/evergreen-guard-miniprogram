@@ -4,17 +4,52 @@
   </block>
 
   <block wx:if="{{s}}">
-    <view class="sec-head"><view>设备接入 · {{devices.length}} 台</view></view>
+    <view class="sec-head dev-head">
+      <view>设备接入 · {{devices.length}} 台</view>
+      <button class="btn btn-primary dev-add-btn" bindtap="openForm">＋ 添加设备</button>
+    </view>
+
+    <!-- 新增设备表单 -->
+    <view wx:if="{{showForm}}" class="card dev-form">
+      <view class="dev-form-title">新增设备</view>
+      <view class="form-grid dev-form-grid">
+        <view class="form-item">
+          <label>设备类型</label>
+          <picker range="{{typeNames}}" value="{{typeIdx}}" bindchange="onType">
+            <view class="field">{{typeNames[typeIdx]}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <label>设备编号（机身编号，留空自动生成）</label>
+          <view class="sn-row">
+            <input class="field sn-input" placeholder="如 CY-RADAR-3004" value="{{fSn}}" bindinput="onSn" />
+            <button class="btn btn-outline sn-scan" bindtap="onScan">扫码</button>
+          </view>
+        </view>
+        <view class="form-item">
+          <label>设备名称</label>
+          <input class="field" placeholder="默认按类型命名" value="{{fName}}" bindinput="onName" />
+        </view>
+      </view>
+      <view class="row-line dev-form-actions">
+        <button class="btn btn-outline" bindtap="closeForm">取消</button>
+        <button class="btn btn-orange" bindtap="addDevice">＋ 确认添加</button>
+      </view>
+    </view>
+
     <view wx:for="{{devices}}" wx:key="id" class="alert-card">
       <view class="row-line" style="justify-content:space-between;gap:12rpx">
         <view class="row-line" style="gap:14rpx">
-          <text style="font-size:34rpx">📡</text>
+          <text style="font-size:34rpx">{{item.type === 'band' || item.type === 'watch' ? '⌚' : '📡'}}</text>
           <view>
             <text style="font-size:28rpx">{{item.name}}</text>
             <view class="tiny">编号 {{item.sn}} · 最近上报 {{item.lastReport}}</view>
           </view>
         </view>
-        <text class="pill {{item.online ? 'pill-green' : 'pill-gray'}}">{{item.online ? '在线' : '离线'}}</text>
+        <view class="row-line" style="gap:12rpx">
+          <text class="pill {{item.online ? 'pill-green' : 'pill-gray'}}">{{item.online ? '在线' : '离线'}}</text>
+          <view class="dev-del" data-id="{{item.id}}" bindtap="removeDevice">删除</view>
+        </view>
       </view>
       <view class="note" style="margin:12rpx 0 0">{{item.desc}}</view>
       <view class="tiny" style="margin-top:8rpx">状态：{{item.lastText}}</view>

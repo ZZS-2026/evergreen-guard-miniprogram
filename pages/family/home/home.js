@@ -46,6 +46,11 @@ Page({
     this.buildData();
   },
 
+  // 页面首次渲染完成后兜底再画一次，避免首进卡片画布尺寸未就绪导致空白
+  onReady: function () {
+    if (this.data.hrPts && this.data.hrPts.length) this.drawHomeLine(this.data.hrPts);
+  },
+
   buildData: function () {
     var db = app.getDB();
     var session = app.getSession();
@@ -145,7 +150,9 @@ Page({
       stepCur: stepCur,
       hrPts: hrPts
     });
-    this.drawHomeLine(hrPts);
+    // 等布局完成后再查询画布尺寸，避免首进页面卡片刚渲染、节点尺寸未就绪导致空白
+    var self = this;
+    wx.nextTick(function () { self.drawHomeLine(hrPts); });
   },
 
   toggleMenu: function () {
@@ -154,60 +161,46 @@ Page({
 
   drawHomeLine: function (pts) {
     if (!pts || !pts.length) return;
-    var self = this;
-    var attempt = 0;
+    var sys = wx.getSystemInfoSync();
+    var ratio = sys.windowWidth / 750; // rpx → px
+    var n = pts.length;
 
-    function query() {
-      wx.createSelectorQuery().in(self)
-        .select('#homeHr')
-        .fields({ node: true, size: true })
-        .exec(function (res) {
-          if (!res || !res[0] || !res[0].node) {
-            if (attempt < 3) { attempt++; setTimeout(query, 180); }
-            return;
-          }
-          var canvas = res[0].node;
-          var ctx = canvas.getContext('2d');
-          var dpr = (wx.getWindowInfo ? wx.getWindowInfo().pixelRatio : (wx.getSystemInfoSync().pixelRatio || 1)) || 1;
-          var W = res[0].width;
-          var H = res[0].height;
-          if (!W || !H) {
-            if (attempt < 3) { attempt++; setTimeout(query, 180); }
-            return;
-          }
-          canvas.width = Math.round(W * dpr);
-          canvas.height = Math.round(H * dpr);
-          ctx.scale(dpr, dpr);
+    // 画布 CSS 尺寸（rpx 换算 px）：高 88rpx；宽为单卡片内宽（两列网格，扣除页面/卡片内边距与列间距）
+    var H = 88 * ratio;
+    var W = 287 * ratio;
 
-          var n = pts.length;
-          var lo = Math.min.apply(null, pts);
-          var hi = Math.max.apply(null, pts);
-          var span = hi - lo || 1;
-          var xs = function (i) { return n <= 1 ? W / 2 : (W * i) / (n - 1); };
-          var ys = function (v) { return H - 5 - ((v - lo) / span) * (H - 12); };
+    // 旧版 canvas 接口：不依赖节点尺寸查询，画布随 CSS 盒定位，老基础库更稳
+    var ctx = wx.createCanvasContext('homeHr', this);
 
-          // 面积填充
-          ctx.beginPath();
-          ctx.moveTo(0, H);
-          for (var i = 0; i < n; i++) { ctx.lineTo(xs(i), ys(pts[i])); }
-          ctx.lineTo(W, H);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(220,38,38,0.16)';
-          ctx.fill();
+    var lo = Math.min.apply(null, pts);
+    var hi = Math.max.apply(null, pts);
+    var span = hi - lo || 1;
+    var padX = 6 * ratio, padTop = 6 * ratio, padBottom = 6 * ratio;
+    var innerW = W - padX * 2;
+    var innerH = H - padTop - padBottom;
+    var xs = function (i) { return n <= 1 ? padX + innerW / 2 : padX + innerW * i / (n - 1); };
+    var ys = function (v) { return padTop + (1 - (v - lo) / span) * innerH; };
 
-          if (n > 1) {
-            ctx.beginPath();
-            ctx.strokeStyle = '#dc2626';
-            ctx.lineWidth = 1.6;
-            for (i = 0; i < n; i++) {
-              var px = xs(i), py = ys(pts[i]);
-              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            }
-            ctx.stroke();
-          }
-        });
+    // 面积填充
+    ctx.beginPath();
+    ctx.moveTo(padX, H - padBottom);
+    for (var i = 0; i < n; i++) { ctx.lineTo(xs(i), ys(pts[i])); }
+    ctx.lineTo(W - padX, H - padBottom);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(220,38,38,0.16)';
+    ctx.fill();
+
+    if (n > 1) {
+      ctx.beginPath();
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 1.6;
+      for (i = 0; i < n; i++) {
+        var px = xs(i), py = ys(pts[i]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
     }
-    query();
+    ctx.draw();
   },
 
   switchSenior: function (e) {

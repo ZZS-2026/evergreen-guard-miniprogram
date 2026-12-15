@@ -4,39 +4,50 @@
       <text style="font-size:30rpx">🤖 在线模型配置</text>
       <text class="pill {{online ? 'pill-green' : 'pill-gray'}}">{{online ? '已接入在线' : '离线兜底'}}</text>
     </view>
-    <view class="note" style="margin:12rpx 0 0">聊天大模型主用智谱 GLM-4.7-Flash（免费）、备用硅基流动 Qwen2.5-7B（免费）；语音识别走星火。接口已由开发者内置，普通用户无需填写，下面仅用于调试或更换密钥。</view>
+    <view class="note" style="margin:12rpx 0 0">聊天大模型主用智谱 GLM-4.7-Flash、备用硅基流动 Qwen2.5-7B，语音识别走星火；密钥已由开发者内置，普通用户无需填写或更换。</view>
 
-    <view class="form-grid" style="margin-top:20rpx">
-      <view class="form-item">
-        <label>智谱 GLM 密钥（主用 · 免费）</label>
-        <input class="field" password placeholder="open.bigmodel.cn 注册获取；留空即用内置默认" value="{{zhipuKey}}" data-key="zhipuKey" bindinput="onInput" />
+    <view class="cfg-list" style="margin-top:20rpx">
+      <view class="cfg-row">
+        <view>
+          <view class="cfg-name">智谱 GLM · glm-4.7-flash</view>
+          <view class="cfg-sub">主用聊天模型（免费）</view>
+        </view>
+        <text class="pill {{chatMain ? 'pill-green' : 'pill-gray'}}">{{chatMain ? '已内置' : '未配置'}}</text>
       </view>
-      <view class="form-item">
-        <label>硅基流动密钥（备用 · 免费）</label>
-        <input class="field" password placeholder="siliconflow.cn 注册获取；留空即用内置默认" value="{{siliconKey}}" data-key="siliconKey" bindinput="onInput" />
+      <view class="cfg-row">
+        <view>
+          <view class="cfg-name">硅基流动 · Qwen2.5-7B-Instruct</view>
+          <view class="cfg-sub">备用聊天模型（免费）</view>
+        </view>
+        <text class="pill {{chatBackup ? 'pill-green' : 'pill-gray'}}">{{chatBackup ? '已内置' : '未配置'}}</text>
       </view>
-      <view class="form-item">
-        <label>星火语音识别密钥（ASR）</label>
-        <input class="field" password placeholder="ak-xxx；留空即用内置默认" value="{{asrKey}}" data-key="asrKey" bindinput="onInput" />
+      <view class="cfg-row">
+        <view>
+          <view class="cfg-name">星火语音识别 · Spark-Audio-1.0</view>
+          <view class="cfg-sub">语音转文字（ASR）</view>
+        </view>
+        <text class="pill {{asr ? 'pill-green' : 'pill-gray'}}">{{asr ? '已内置' : '未配置'}}</text>
       </view>
-      <view class="form-item span2">
-        <label>语音播报 TTS 接口（可选）</label>
-        <input class="field" placeholder="返回音频文件的接口地址；文本经 text 参数上送，不填则只展示文字" value="{{ttsUrl}}" data-key="ttsUrl" bindinput="onInput" />
+      <view class="cfg-row">
+        <view>
+          <view class="cfg-name">语音播报 TTS 接口</view>
+          <view class="cfg-sub">可选，未启用时仅展示文字</view>
+        </view>
+        <text class="pill {{tts ? 'pill-blue' : 'pill-gray'}}">{{tts ? '已配置' : '未启用'}}</text>
       </view>
     </view>
 
     <view class="row-line" style="gap:16rpx;margin-top:24rpx;flex-wrap:wrap">
-      <button class="btn btn-primary" style="flex:1;min-width:200rpx" bindtap="save">保存配置</button>
-      <button class="btn btn-outline" style="flex:none" bindtap="clear">清空恢复兜底</button>
+      <button class="btn btn-outline" style="flex:1;min-width:200rpx" bindtap="clear">清空本地覆盖 · 恢复内置默认</button>
     </view>
   </view>
 
   <view class="card list-card" style="margin-top:16rpx">
     <view class="me-row" style="border-bottom:0"><text>接入前请注意</text></view>
     <view class="privacy-p">① 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」：聊天域名加入 request，语音识别域名 `tokens.xf-yun.com` 加入 wss 合法域名；本地模拟器可在「详情 → 本地设置」勾选不校验域名。</view>
-    <view class="privacy-p">② 聊天为 OpenAI 兼容接口：智谱 `open.bigmodel.cn/api/paas/v4`（模型 glm-4.7-flash）、硅基流动 `api.siliconflow.cn/v1`（模型 Qwen/Qwen2.5-7B-Instruct），均用 `Authorization: Bearer Key` 鉴权；语音识别为 Spark-Audio-1.0 实时 WebSocket。</view>
+    <view class="privacy-p">② 聊天为 OpenAI 兼容接口：智谱 `open.bigmodel.cn/api/paas/v4`（模型 glm-4.7-flash）、硅基流动 `api.siliconflow.cn/v1`（模型 Qwen2.5-7B-Instruct），均用 `Authorization: Bearer Key` 鉴权；语音识别为 Spark-Audio-1.0 实时 WebSocket。</view>
     <view class="privacy-p">③ 密钥目前保存在本机小程序包内，仅适合竞赛演示；正式上线应改为云函数 / 自有后端中转，不要把 Key 放在客户端。</view>
-    <view class="privacy-p">④ 录音为 16kHz / 16bit / 单声道裸 PCM 帧上传；识别结果会再经模型做一次方言纠错。</view>
+    <view class="privacy-p">④ 录音为 16kHz / 16bit / 单声道裸 PCM 帧上传；识别结果直接采用语音引擎转写。</view>
   </view>
   <service-panel show="{{svcShow}}" role="family" bind:close="onSvcClose"  bind:open="goService" />
 </view>

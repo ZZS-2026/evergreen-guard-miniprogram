@@ -257,7 +257,9 @@ function recognize(bufOrPath, cuid) {
         resolve(text);
       };
 
-      var CHUNK = 32000;
+      // 16kHz/16bit/单声道：每秒 32000 字节。按实时速率分片发送，每片 100ms（3200 字节），
+      // 间隔 100ms 发一片；过快灌入会让实时流引擎缓冲溢出、丢帧，导致识别不全或跑偏。
+      var CHUNK = 3200;
       var total = audioBuf.byteLength;
       var slices = [];
       var off = 0;
@@ -266,6 +268,7 @@ function recognize(bufOrPath, cuid) {
         slices.push(wx.arrayBufferToBase64(audioBuf.slice(off, end)));
         off = end;
       }
+      console.log('[asr] 音频分片数:', slices.length, '| 总字节:', total);
 
       var sendAudio = function () {
         if (sent || done) return;
@@ -274,12 +277,13 @@ function recognize(bufOrPath, cuid) {
         var next = function () {
           if (done) return;
           if (i >= slices.length) {
+            console.log('[asr] 音频发完，发送 commit');
             socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.commit' }) });
             return;
           }
           socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.append', audio: slices[i] }) });
           i += 1;
-          if (i < slices.length) setTimeout(next, 40);
+          if (i < slices.length) setTimeout(next, 100);
           else next();
         };
         next();
@@ -293,8 +297,8 @@ function recognize(bufOrPath, cuid) {
 
       socket.onOpen(function () {
         console.log('[asr] ws onOpen 已连上');
-        // 兜底：若 session 事件迟迟不下发，也在短暂延迟后发送音频
-        setTimeout(function () { if (!ready) sendAudio(); }, 500);
+        // 兜底：若 session 事件迟迟不下发，也在短暂延迟后发送音频；正常路径由 session.updated 触发。
+        setTimeout(function () { if (!ready) sendAudio(); }, 800);
       });
 
       socket.onMessage(function (msg) {
@@ -347,10 +351,9 @@ function recognize(bufOrPath, cuid) {
     var rawText = String(raw || '').trim();
     var secs = (audioBuf.byteLength / 32000).toFixed(2);
     console.log('[asr] 原始转写:', rawText, '| 音频字节:', audioBuf.byteLength, '| 约', secs + 's');
-    return repairDialectSpeech(rawText, []).then(function (fixed) {
-      console.log('[asr] 纠错后:', fixed);
-      return fixed;
-    });
+    // 实测发现：多模态对话模型直出转写已较准，二次模型纠错反而可能把正确句子脑补成另一句。
+    // 默认直接返回引擎原始转写；repairDialectSpeech 保留备用，确有方言同音错字时再按需开启。
+    return rawText;
   });
 }
 

@@ -43,14 +43,10 @@
   color: #94a3b8;
 }
 .hr-plot {
-  display: flex;
-  align-items: stretch;
-  margin-top: 20rpx;
-}
-.hr-canvas-box {
-  flex: 1;
-  min-width: 0;
+  position: relative;
   height: 296rpx;
+  margin-top: 32rpx;
+  padding-right: 60rpx;
 }
 .hr-canvas {
   width: 100%;
@@ -58,8 +54,11 @@
   display: block;
 }
 .hr-yaxis {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 296rpx;
   width: 60rpx;
-  padding-left: 10rpx;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

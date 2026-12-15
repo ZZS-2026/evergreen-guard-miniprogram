@@ -52,14 +52,17 @@ Page({
     var rm = wx.getRecorderManager();
     this.recorder = rm;
     this.pcmFrames = [];
+    this.stopPath = '';
     rm.onFrameRecorded(function (res) {
       if (res && res.frameBuffer) {
         self.pcmFrames.push(res.frameBuffer);
         console.log('[rec] frame bytes=', res.frameBuffer.byteLength);
       }
     });
-    rm.onStop(function () {
-      // 稍等最后一帧回调到齐，再拼接识别（真机尾帧可能偏慢，留 280ms）
+    rm.onStop(function (res) {
+      // 记录停止回调里的临时文件，供帧回退使用；稍等最后一帧回调到齐再拼接识别
+      if (res && res.tempFilePath) self.stopPath = res.tempFilePath;
+      console.log('[rec] onStop, tempFilePath=', self.stopPath, 'frames=', self.pcmFrames.length);
       setTimeout(function () { self.onRecorded(); }, 280);
     });
     rm.onError(function (err) {
@@ -153,6 +156,7 @@ Page({
 
   beginRecord: function () {
     this.pcmFrames = [];
+    this.stopPath = '';
     this.setData({ recording: true });
     this.recorder.start({
       duration: 10000,
@@ -175,20 +179,30 @@ Page({
     var frames = this.pcmFrames || [];
     var total = 0;
     frames.forEach(function (f) { total += f.byteLength; });
-    if (frames.length === 0 || total < 1600) {
-      wx.showToast({ title: frames.length === 0 ? '没录到声音，检查麦克风权限' : '录音太短，请靠近再说一次', icon: 'none' });
-      return;
-    }
-    var buf = new ArrayBuffer(total);
-    var view = new Uint8Array(buf);
-    var off = 0;
-    frames.forEach(function (f) { view.set(new Uint8Array(f), off); off += f.byteLength; });
 
     var db = app.getDB();
     var session = app.getSession();
     var s = store.seniorSelf(db, session);
     var cuid = s ? String(s.device || '').slice(0, 60) : 'senior-app';
-    ai.recognize(buf, cuid)
+
+    // 优先用累积的 PCM 帧；机型不回传帧时，回退停止回调里的临时文件路径
+    var audioInput;
+    if (frames.length > 0 && total >= 1600) {
+      var buf = new ArrayBuffer(total);
+      var view = new Uint8Array(buf);
+      var off = 0;
+      frames.forEach(function (f) { view.set(new Uint8Array(f), off); off += f.byteLength; });
+      audioInput = buf;
+      console.log('[rec] 拼接帧：', frames.length, '帧，', total, '字节');
+    } else if (this.stopPath) {
+      audioInput = this.stopPath;
+      console.log('[rec] 帧回退到临时文件:', this.stopPath);
+    } else {
+      wx.showToast({ title: frames.length === 0 ? '没录到声音，检查麦克风权限' : '录音太短，请靠近再说一次', icon: 'none' });
+      return;
+    }
+
+    ai.recognize(audioInput, cuid)
       .then(function (text) {
         text = String(text || '').trim();
         if (!text) {

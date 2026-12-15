@@ -1,1 +1,19 @@
 .privacy-p { margin: 18rpx 0 0; font-size: 26rpx; line-height: 1.8; }
+
+/* 模型接入状态列表 */
+.cfg-list {
+  border: 1rpx solid #e8eef6;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+.cfg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 22rpx 24rpx;
+  border-bottom: 1rpx solid #eef2f8;
+}
+.cfg-row:last-child { border-bottom: 0; }
+.cfg-name { font-size: 28rpx; font-weight: 700; color: var(--text); }
+.cfg-sub { font-size: 22rpx; color: #94a3b8; margin-top: 4rpx; }

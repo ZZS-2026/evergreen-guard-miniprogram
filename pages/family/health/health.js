@@ -25,6 +25,11 @@ Page({
     this.buildData();
   },
 
+  // 页面首次渲染完成后兜底再画一次，避免画布尺寸未就绪导致空白/窜位
+  onReady: function () {
+    if (this.data.vs && this.data.vs.length) this.drawChart(this.data.vs);
+  },
+
   buildData: function () {
     var db = app.getDB();
     var session = app.getSession();
@@ -63,89 +68,77 @@ Page({
       hrRest: rest,
       xLabels: xLabels
     });
-    this.drawChart(vs);
+    // 等布局完成后再查询画布尺寸，避免首次 setData 后节点尺寸未布局好导致画布错位
+    var self = this;
+    wx.nextTick(function () { self.drawChart(vs); });
   },
 
   drawChart: function (vs) {
     if (!vs || !vs.length) return;
-    var self = this;
-    var attempt = 0;
+    var sys = wx.getSystemInfoSync();
+    var ratio = sys.windowWidth / 750; // rpx → px
+    var n = vs.length;
 
-    function query() {
-      wx.createSelectorQuery().in(self)
-        .select('#hrChart')
-        .fields({ node: true, size: true })
-        .exec(function (res) {
-          if (!res || !res[0] || !res[0].node) {
-            if (attempt < 3) { attempt++; setTimeout(query, 180); }
-            return;
-          }
-          var canvas = res[0].node;
-          var ctx = canvas.getContext('2d');
-          var dpr = (wx.getWindowInfo ? wx.getWindowInfo().pixelRatio : (wx.getSystemInfoSync().pixelRatio || 1)) || 1;
-          var W = res[0].width;
-          var H = res[0].height;
-          if (!W || !H) {
-            if (attempt < 3) { attempt++; setTimeout(query, 180); }
-            return;
-          }
-          canvas.width = Math.round(W * dpr);
-          canvas.height = Math.round(H * dpr);
-          ctx.scale(dpr, dpr);
+    // 画布 CSS 尺寸（rpx 换算 px）：高 296rpx；宽扣除页面/卡片左右内边距与右侧纵轴 60rpx
+    var H = 296 * ratio;
+    var W = (750 - 24 * 2 - 24 * 2 - 60) * ratio;
 
-          var lo = 35, hi = 160;
-          var n = vs.length;
-          var xs = function (i) { return n <= 1 ? W / 2 : (W * i) / (n - 1); };
-          var ys = function (hr) {
-            var r = (hr - lo) / (hi - lo);
-            if (r < 0) r = 0;
-            if (r > 1) r = 1;
-            return H - r * H;
-          };
+    // 旧版 canvas 接口：不依赖节点尺寸查询，画布随 CSS 盒定位，老基础库更稳
+    var ctx = wx.createCanvasContext('hrChart', this);
 
-          // 横向网格线
-          ctx.strokeStyle = '#eef2f8';
-          ctx.lineWidth = 1;
-          [40, 80, 120, 160].forEach(function (g) {
-            ctx.beginPath();
-            ctx.moveTo(0, ys(g));
-            ctx.lineTo(W, ys(g));
-            ctx.stroke();
-          });
+    var lo = 35, hi = 160;
+    var padX = 8 * ratio, padTop = 10 * ratio, padBottom = 12 * ratio;
+    var innerW = W - padX * 2;
+    var innerH = H - padTop - padBottom;
+    var xs = function (i) { return n <= 1 ? padX + innerW / 2 : padX + innerW * i / (n - 1); };
+    var ys = function (hr) {
+      var r = (hr - lo) / (hi - lo);
+      if (r < 0) r = 0;
+      if (r > 1) r = 1;
+      return padTop + (1 - r) * innerH;
+    };
 
-          // 面积填充（纯色半透明）
-          ctx.beginPath();
-          ctx.moveTo(0, H);
-          for (var i = 0; i < n; i++) { ctx.lineTo(xs(i), ys(vs[i].hr)); }
-          ctx.lineTo(W, H);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(225,29,72,0.16)';
-          ctx.fill();
+    // 横向网格线
+    ctx.strokeStyle = '#eef2f8';
+    ctx.lineWidth = 1;
+    [40, 80, 120, 160].forEach(function (g) {
+      ctx.beginPath();
+      ctx.moveTo(padX, ys(g));
+      ctx.lineTo(W - padX, ys(g));
+      ctx.stroke();
+    });
 
-          // 红色折线
-          if (n > 1) {
-            ctx.beginPath();
-            ctx.strokeStyle = '#e11d48';
-            ctx.lineWidth = 2;
-            for (i = 0; i < n; i++) {
-              var px = xs(i), py = ys(vs[i].hr);
-              if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-            }
-            ctx.stroke();
-          }
+    // 面积填充（纯色半透明）
+    ctx.beginPath();
+    ctx.moveTo(padX, H - padBottom);
+    for (var i = 0; i < n; i++) { ctx.lineTo(xs(i), ys(vs[i].hr)); }
+    ctx.lineTo(W - padX, H - padBottom);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(225,29,72,0.16)';
+    ctx.fill();
 
-          // 偏离正常范围的红点
-          for (i = 0; i < n; i++) {
-            if (vs[i].hr >= 100 || vs[i].hr <= 55) {
-              ctx.beginPath();
-              ctx.fillStyle = '#e11d48';
-              ctx.arc(xs(i), ys(vs[i].hr), 2.4, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        });
+    // 红色折线
+    if (n > 1) {
+      ctx.beginPath();
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 2;
+      for (i = 0; i < n; i++) {
+        var px = xs(i), py = ys(vs[i].hr);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
     }
-    query();
+
+    // 偏离正常范围的红点
+    for (i = 0; i < n; i++) {
+      if (vs[i].hr >= 100 || vs[i].hr <= 55) {
+        ctx.beginPath();
+        ctx.fillStyle = '#e11d48';
+        ctx.arc(xs(i), ys(vs[i].hr), 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.draw();
   },
 
   sync: function () {

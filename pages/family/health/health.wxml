@@ -66,9 +66,7 @@
         </view>
 
         <view class="hr-plot">
-          <view class="hr-canvas-box">
-            <canvas type="2d" id="hrChart" class="hr-canvas" hidden="{{svcShow}}"></canvas>
-          </view>
+          <canvas canvas-id="hrChart" class="hr-canvas"></canvas>
           <view class="hr-yaxis"><text>160</text><text>120</text><text>80</text><text>40</text></view>
         </view>
         <view class="hr-xaxis">

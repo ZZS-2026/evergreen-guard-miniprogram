@@ -123,7 +123,7 @@
         <view class="hc-title">健康监测</view>
         <view class="hc-value">{{hrLast}}<text>次/分钟</text></view>
         <view class="hc-chart">
-          <canvas type="2d" id="homeHr" class="home-hr-canvas" hidden="{{svcShow}}"></canvas>
+          <canvas canvas-id="homeHr" class="home-hr-canvas"></canvas>
         </view>
         <view class="hc-foot"><text>{{hrConnected ? '手环在线' : '设备未连接'}}</text></view>
       </view>
