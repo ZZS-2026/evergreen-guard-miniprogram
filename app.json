@@ -27,6 +27,7 @@
     "pages/senior/service/service",
     "pages/senior/history/history",
     "pages/senior/ai/ai",
+    "pages/senior/remind/remind",
     "pages/community/board/board",
     "pages/community/ledger/ledger"
   ],

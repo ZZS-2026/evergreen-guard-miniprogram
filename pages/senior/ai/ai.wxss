@@ -20,6 +20,7 @@
 .hold-btn.active { background: #15803d; box-shadow: inset 0 0 0 4rpx #ffffff59; }
 .hold-ico { font-size: 40rpx; line-height: 1; }
 .rec-panel { color: #15803d; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10rpx; margin-top: 16rpx; padding: 14rpx 20rpx; font-size: 28rpx; font-weight: 700; }
+.err-line { color: #b91c1c; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10rpx; margin-top: 16rpx; padding: 14rpx 20rpx; font-size: 28rpx; font-weight: 700; }
 
 /* 快捷问题胶囊 */
 .comp-chips { display: flex; flex-wrap: wrap; gap: 16rpx; margin-top: 20rpx; }

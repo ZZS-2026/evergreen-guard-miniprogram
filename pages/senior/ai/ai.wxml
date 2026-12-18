@@ -24,11 +24,12 @@
 
     <!-- 语音与快捷问 -->
     <view class="tiny hold-tip">按住绿色按钮说话，也可以点一句话直接问我</view>
-    <view class="hold-btn {{recording ? 'active' : ''}}" bindtouchstart="startRecord" bindtouchend="stopRecord" bindtouchcancel="stopRecord">
+    <view class="hold-btn {{recording ? 'active' : ''}}" catchtouchstart="onTouchStart" catchtouchend="onTouchEnd" catchtouchcancel="onTouchEnd">
       <text class="hold-ico">🎤</text>
-      <text>按住说话</text>
+      <text>{{recording ? '说完点一下结束' : '按住说话'}}</text>
     </view>
-    <view wx:if="{{recording}}" class="rec-panel">松手后我会回应您</view>
+    <view wx:if="{{recording}}" class="rec-panel">{{recTip}}</view>
+    <view wx:if="{{errMsg}}" class="err-line">⚠️ {{errMsg}}</view>
 
     <view class="comp-chips">
       <view wx:for="{{quick}}" wx:key="*this" class="comp-chip" data-text="{{item}}" bindtap="pickQuick">{{item}}</view>

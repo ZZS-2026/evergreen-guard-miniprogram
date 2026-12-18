@@ -1,0 +1,16 @@
+{
+  "name": "evergreen-guard-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "常青·乐龄陪伴助手 后端：聊天中转 + 业务数据落库",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "mysql2": "^3.11.0"
+  }
+}

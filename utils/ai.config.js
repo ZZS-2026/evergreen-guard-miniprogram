@@ -28,7 +28,8 @@ var CHAT_PLATFORMS = {
     temperature: 0.7,
     maxTokens: 1000,
     thinkOff: true,
-    key: '546ebad2bcd946ccbbafa07d7060bc35.gAKiNvOMkY397h7Y'
+    // 聊天密钥已移至后端 server/config.js，前端不保存
+    key: ''
   },
   silicon: {
     label: '硅基流动',
@@ -37,7 +38,7 @@ var CHAT_PLATFORMS = {
     model: 'Qwen/Qwen2.5-7B-Instruct',
     temperature: 0.7,
     maxTokens: 1000,
-    key: 'pk-tzikimefcviysptwkdmlmuksdkeykfvkryirlxxfarolrmeu'
+    key: ''
   }
 };
 

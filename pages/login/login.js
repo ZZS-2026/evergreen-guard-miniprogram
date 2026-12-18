@@ -1,6 +1,7 @@
 var app = getApp();
 var store = require('../../utils/store.js');
 var seed = require('../../utils/seed.js');
+var api = require('../../utils/api.js');
 
 var CAP_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -66,47 +67,22 @@ Page({
       return;
     }
 
-    var ok = false;
-    var phone = null;
-    var code = null;
-    var staffName = null;
+    var body = end === 'community'
+      ? { role: 'community', code: this.data.comCode.trim(), password: this.data.comPwd }
+      : { role: 'family', phone: this.data.famPhone.trim(), password: this.data.famPwd };
 
-    if (end === 'family') {
-      var v1 = this.data.famPhone.trim();
-      var v2 = this.data.famPwd;
-      db.accounts.forEach(function (a) {
-        if (a.phone === v1 && a.password === v2) { ok = true; phone = a.phone; }
-      });
-    } else {
-      var c1 = this.data.comCode.trim();
-      var c2 = this.data.comPwd;
-      seed.STAFF.forEach(function (x) {
-        if (x.code.toUpperCase() === c1.toUpperCase() && x.pwd === c2) {
-          ok = true; code = x.code; staffName = x.name;
-        }
-      });
-    }
-
-    if (!ok) {
-      this.setData({ errMsg: end === 'community' ? '工号或密码不正确' : '手机号或密码不正确' });
-      return;
-    }
-
-    if (end === 'family') {
-      var acc = store.curAccount(db, phone);
-      store.setSession({
-        end: 'family',
-        phone: phone,
-        seniorId: acc.seniorIds[0] || null,
-        device: null,
-        code: null,
-        staffName: null
-      });
-      wx.switchTab({ url: '/pages/family/home/home' });
-    } else {
-      store.setSession({ end: 'community', phone: null, seniorId: null, device: null, code: code, staffName: staffName });
-      wx.redirectTo({ url: '/pages/community/board/board' });
-    }
+    var self = this;
+    api.request('/api/login', 'POST', body).then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.message) || '登录失败');
+      store.setSession(res.session);
+      if (end === 'family') {
+        wx.switchTab({ url: '/pages/family/home/home' });
+      } else {
+        wx.redirectTo({ url: '/pages/community/board/board' });
+      }
+    }).catch(function (e) {
+      self.setData({ errMsg: (e && e.message) || '登录失败' });
+    });
   },
 
   goRegister: function () {

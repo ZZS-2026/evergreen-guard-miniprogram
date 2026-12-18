@@ -1,6 +1,6 @@
 # 常青·乐龄陪伴助手（微信小程序原生版）
 
-由同名 H5 页面重写为微信小程序原生代码（WXML / WXSS / JS），数据存本地缓存 storage。
+由同名 H5 页面重写为微信小程序原生代码（WXML / WXSS / JS）。业务数据与聊天模型调用经 `server/` 后端中转落库；本地缓存仅作离线兜底。
 
 ## 一、目录结构
 
@@ -15,8 +15,14 @@ evergreen-guard-miniprogram/
 ├── utils/
 │   ├── seed.js             # 种子数据（与 H5 初始数据一致）
 │   ├── store.js            # 数据读写、会话、查询辅助、费用/周报计算
-│   ├── ai.config.js        # 在线模型配置：网关地址、密钥、模型名、ASR/TTS 路径
+│   ├── ai.config.js        # 在线模型配置：ASR/TTS 地址与凭证（聊天密钥已移至后端）
+│   ├── api.js             # 后端请求封装（base URL + wx.request）
 │   └── ai.js               # 统一 AI 服务层：聊天 LLM / 语音识别 ASR / 语音播报 TTS / 预警摘要
+├── server/                 # 后端 Node 服务（零依赖）：聊天中转 + 业务数据落库
+│   ├── index.js            # 入口：路由分发、JSON 解析、CORS
+│   ├── config.js           # 端口、数据文件、第三方大模型凭证（仅服务端持有）
+│   ├── db.js               # JSON 文件加载/保存，种子补齐手环/设备/心率
+│   └── routes/chat.js      # 聊天中转：智谱主用、硅基流动备用降级
 └── pages/
     ├── login/              # 登录页（家属 / 老人 / 社区三端切换）
     ├── register/           # 注册家属账号（绑定老人 + 设备编号 + 关系）
@@ -91,27 +97,29 @@ evergreen-guard-miniprogram/
 | 语音识别 ASR | `senior/ai` | 星火 Spark-Audio-1.0 实时 WebSocket（`wss://tokens.xf-yun.com/omni/v1/realtime`）：按实时速率分片上传音频（100ms/片）→ commit → 收 `response.text` 转写文本；默认返回引擎原始转写，模型纠错保留备用 | 提示没听清，可打字 |
 | 语音播报 TTS | `senior/ai` 回复后 | 配置 `TTS_URL` 后把文本经 `text=` 查询参数上送，下载音频用 `InnerAudioContext` 播放 | 提示需在线环境，不伪造声音 |
 
-**如何配置在线模型**
+**后端服务与在线模型**
 
-聊天大模型与语音识别的密钥由开发者在 `utils/ai.config.js` 内置默认值，终端用户无需填写；「模型网关设置」页为只读状态展示，仅提供"清空本地覆盖、恢复内置默认"。本地缓存 `cg_key_zhipu` / `cg_key_silicon` / `cg_key_asr` / `cg_tts` 一旦存在即覆盖内置默认，清空后回退默认。
+后端在 `server/` 目录，Node ≥ 18，零第三方依赖：
 
-1. 聊天大模型（OpenAI 兼容，免费，主备降级）：
-   - 主用智谱 GLM-4.7-Flash：`https://open.bigmodel.cn/api/paas/v4`，模型 `glm-4.7-flash`，鉴权 `Authorization: Bearer <API Key>`。
-   - 备用硅基流动 Qwen2.5-7B：`https://api.siliconflow.cn/v1`，模型 `Qwen/Qwen2.5-7B-Instruct`，鉴权 `Authorization: Bearer <API Key>`。
-   - 预设在 `utils/ai.config.js` 的 `CHAT_PLATFORMS`，降级顺序 `CHAT_ORDER`；某平台无 Key 时自动跳过，主用失败再试备用。
-2. 语音识别 ASR：星火 Spark-Audio-1.0 实时 WebSocket，地址常量 `ASR_WS`，凭证 `cg_key_asr`（`ak-...`），与聊天密钥分开。
-3. TTS 接口 `cg_tts`（可选）：返回音频文件的播报地址；不填则只展示文字。
-4. 真机 / 预览前，到小程序后台「开发管理 → 开发设置 → 服务器域名」，把用到的域名加入：
-   - `request 合法域名`：`open.bigmodel.cn`、`api.siliconflow.cn`
-   - `wss 合法域名`：语音识别 `tokens.xf-yun.com`
-   - `downloadFile 合法域名`（仅配置了 TTS 时需要）
-5. 本地模拟器调试可在工具「详情 → 本地设置」勾选「不校验合法域名」（工程 `project.config.json` 已设 `urlCheck: false`）。
+- 启动：`cd server && node index.js`，默认 `http://127.0.0.1:3000`，端口可用环境变量 `PORT` 覆盖。
+- 数据落库：`server/data/db.json`（首次启动用种子数据自动初始化）；小程序启动拉取后端数据，写操作异步回存后端，本地缓存作离线兜底。
+- 聊天中转：`POST /api/chat`，后端持有智谱 GLM-4.7-Flash（主用）、硅基流动 Qwen2.5-7B（备用）密钥并做主备降级；前端只调自家后端，不携带聊天密钥。
+- 登录校验：`POST /api/login`，家属手机号+密码、社区工号+密码、老人免密；校验通过后下发会话。
+- 数据读写：`GET /api/db` 拉全量数据，`POST /api/db` 保存全量数据。
+
+前端后端地址在 `utils/api.js` 的 `API_BASE`：
+
+- 开发者工具本地调试：`http://127.0.0.1:3000`；
+- 真机预览/联调：改成电脑局域网 IP（手机与电脑同一 WiFi），如 `http://192.168.1.10:3000`；
+- 正式上线：改成服务器 HTTPS 域名，并在小程序后台「开发管理 → 开发设置 → 服务器域名」把该域名加入 request 合法域名。
+
+语音识别 ASR（星火 Spark-Audio-1.0）本轮仍由前端直连 `wss://tokens.xf-yun.com`，凭证在 `utils/ai.config.js`，下一轮再由后端 WebSocket 中转。真机/预览需在小程序后台把 `tokens.xf-yun.com` 加入 wss 合法域名；本地模拟器可在「详情 → 本地设置」勾选不校验域名。
 
 **已知限制（与 H5 的环境差异）**
 
 - H5 播报用浏览器本机 `speechSynthesis`，没有云端合成端点；小程序无此 API，TTS 必须由后端返回音频文件，否则只保留调用位与文字提示。
 - `RecorderManager` 以 16kHz / 16bit / 单声道 PCM 帧录制（`onFrameRecorded` 累积裸 PCM，不带 WAV 头），匹配 Spark-Audio-1.0 的 `raw` 输入要求；不回传帧的机型回退停止回调的临时文件。默认返回引擎原始转写，二次模型纠错保留备用，避免把正确句子改错。
-- 密钥目前写在小程序包内，仅适合竞赛演示；正式上线应改为云函数 / 自有后端中转，Key 不放客户端。
+- 聊天密钥已移至后端 `server/config.js`，客户端不保存；语音识别凭证本轮仍在前端，待下一轮后端 WebSocket 中转后一并移除。竞赛演示阶段后端凭证也不要随公开仓库长期暴露，正式上线应放到环境变量或后端加密配置。
 - 免费模型在高峰期可能返回限流（429 / 访问量过大），此时问答自动回退本地规则兜底，不会白屏或报错；稍后重试即可。
 - 派单费用、周报分级、提醒/服药/饮食统计均在本地按 H5 相同规则计算。
 

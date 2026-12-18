@@ -32,6 +32,7 @@
 .btn-ico { width: 38rpx; height: 38rpx; display: block; }
 .push-head b { color: var(--text); font-size: 34rpx; }
 .push-body { margin: 14rpx 0 0; font-size: 42rpx; font-weight: 800; line-height: 1.5; color: var(--text); }
+.push-more { margin-left: auto; color: var(--orange); font-size: 28rpx; }
 
 /* 四大入口 */
 .sbig-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24rpx; }

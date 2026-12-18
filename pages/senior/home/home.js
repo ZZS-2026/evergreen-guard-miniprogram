@@ -68,6 +68,11 @@ Page({
     this.goNav(e);
   },
 
+  // 点提醒卡：进「我的提醒」看今天全部提醒（大字 + 能听 + 能标记完成）
+  openRemind: function () {
+    wx.navigateTo({ url: '/pages/senior/remind/remind' });
+  },
+
   replay: function () {
     var text = '';
     if (this.data.first && this.data.first.content) text = this.data.first.content;

@@ -1,5 +1,6 @@
 // 本地数据与会话管理：对应 H5 的 DB / S / localStorage
 var seed = require('./seed.js');
+var api = require('./api.js');
 
 var DB_KEY = 'cy_guard_v06';
 var SESSION_KEY = 'cg_session';
@@ -145,6 +146,20 @@ function loadDB() {
 
 function saveDB(db) {
   try { wx.setStorageSync(DB_KEY, db); } catch (e) {}
+  // 异步回存后端；后端不可用时不阻断本地使用
+  api.request('/api/db', 'POST', db).catch(function () {});
+}
+
+// 从后端拉取全量数据：成功则覆盖本地缓存并回调 db；失败回调 null（保留本地离线数据）
+function pullFromServer(cb) {
+  api.request('/api/db', 'GET').then(function (db) {
+    if (db && Array.isArray(db.seniors)) {
+      try { wx.setStorageSync(DB_KEY, db); } catch (e) {}
+      cb && cb(db);
+    } else {
+      cb && cb(null);
+    }
+  }).catch(function () { cb && cb(null); });
 }
 
 /* ---------- 会话 ---------- */
@@ -302,6 +317,7 @@ module.exports = {
   nowStr: nowStr,
   loadDB: loadDB,
   saveDB: saveDB,
+  pullFromServer: pullFromServer,
   getSession: getSession,
   setSession: setSession,
   clearSession: clearSession,

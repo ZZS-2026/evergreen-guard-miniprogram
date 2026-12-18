@@ -5,86 +5,30 @@
 // ============================================================
 
 var cfg = require('./ai.config.js');
+var api = require('./api.js');
 
-// 是否有任一在线能力可用：聊天大模型或星火语音识别。
-function available() {
-  return cfg.hasChat() || !!cfg.getAsrKey();
-}
-
-// 通用头（不带鉴权）；鉴权在各平台请求里按平台 Key 单独加。
-function headers(extra) {
-  return Object.assign({ 'Content-Type': 'application/json' }, extra || {});
-}
-
-// 单个平台发起一次 OpenAI 兼容对话。
-// provider: cfg.CHAT_PLATFORMS 的 key（zhipu / silicon）
+// 聊天统一走后端中转：后端持有大模型 Key 并做主备降级，前端不再直连第三方、不携带密钥。
 // messages: [{role:'system'|'user'|'assistant', content:'...'}]
 // 返回 Promise<{ content: string, model: string, raw: object }>
-function requestChat(provider, messages, opts) {
+function chat(messages, opts) {
   opts = opts || {};
-  var p = cfg.getPlatform(provider);
-  var key = cfg.getChatKey(provider);
-  if (!key) return Promise.reject(new Error('未配置 ' + p.label + ' 密钥'));
-  var url = cfg.joinUrl(p.base, p.path);
-  var payload = {
-    model: p.model,
+  return api.request('/api/chat', 'POST', {
     messages: messages,
-    temperature: opts.temperature != null ? opts.temperature : p.temperature,
-    max_tokens: opts.maxTokens || p.maxTokens
-  };
-  // 智谱思考模型：请求关闭思维链，避免 token 被思考过程耗尽、正文为空；其他平台不带该字段。
-  if (p.thinkOff) payload.thinking = { type: 'disabled' };
-
-  return new Promise(function (resolve, reject) {
-    wx.request({
-      url: url,
-      method: 'POST',
-      header: headers({ Authorization: 'Bearer ' + key }),
-      data: payload,
-      timeout: opts.timeout || 15000,
-      success: function (res) {
-        var data = res && res.data;
-        if (res.statusCode < 200 || res.statusCode >= 300) {
-          var err = new Error('AI ' + res.statusCode);
-          err.data = data;
-          err.status = res.statusCode;
-          reject(err);
-          return;
-        }
-        var msg = data && data.choices && data.choices[0] && data.choices[0].message;
-        var content = String((msg && msg.content) || '').trim();
-        if (!content) {
-          reject(new Error('AI 空响应'));
-          return;
-        }
-        resolve({ content: content, model: p.label, raw: data });
-      },
-      fail: function (err) {
-        reject(err || new Error('网络请求失败'));
-      }
-    });
+    temperature: opts.temperature,
+    maxTokens: opts.maxTokens
+  }).then(function (r) {
+    return { content: r.content, model: r.model, raw: r };
   });
 }
 
-// 多平台降级对话：按 CHAT_ORDER 主用 -> 备用；全部失败才 reject。
-// messages 需自行拼好 system / history。
-function chat(messages, opts) {
-  var order = (opts && opts.order) || cfg.CHAT_ORDER;
-  var lastErr = null;
-  var chain = Promise.reject(new Error('init'));
+// 是否有在线能力：聊天走后端；语音识别本轮仍直连星火（后端中转留待下一轮）。
+function available() {
+  return true;
+}
 
-  order.forEach(function (provider) {
-    chain = chain.catch(function () {
-      return requestChat(provider, messages, opts).catch(function (e) {
-        lastErr = e;
-        throw e;
-      });
-    });
-  });
-
-  return chain.catch(function () {
-    throw lastErr || new Error('所有模型均不可用');
-  });
+// 通用请求头（TTS 下载等不带鉴权的场景使用）
+function headers(extra) {
+  return Object.assign({ 'Content-Type': 'application/json' }, extra || {});
 }
 
 // 老人端本地情绪分级（对齐 H5 localLevel），云端结果缺失时兜底用。
@@ -219,148 +163,86 @@ function readArrayBuffer(fp) {
   });
 }
 
-function recognize(bufOrPath, cuid) {
-  var key = cfg.getAsrKey();
-  if (!key) return Promise.reject(new Error('offline'));
+// 录音若是 WAV，剥掉 RIFF 头只留裸 PCM（星火 raw 格式不能带文件头）；不是 WAV 原样返回。
+function stripWavHeader(buf) {
+  if (!buf || buf.byteLength < 48) return buf;
+  try {
+    var head = new Uint8Array(buf, 0, Math.min(buf.byteLength, 1024));
+    var isRiff = head[0] === 0x52 && head[1] === 0x49 && head[2] === 0x46 && head[3] === 0x46;
+    if (!isRiff) return buf;
+    var view = new DataView(buf);
+    var off = 12;
+    while (off + 8 <= buf.byteLength) {
+      var id = String.fromCharCode(head[off], head[off + 1], head[off + 2], head[off + 3]);
+      var size = view.getUint32(off + 4, true);
+      if (id === 'data') {
+        var start = off + 8;
+        var end = Math.min(start + size, buf.byteLength);
+        return buf.slice(start, end);
+      }
+      off += 8 + size + (size % 2);
+    }
+    return buf;
+  } catch (e) {
+    return buf;
+  }
+}
 
-  // 入参可以是裸 PCM ArrayBuffer（帧累积），也兼容旧的录音文件路径
+// 语音识别统一走后端中转（POST /api/asr）：前端只发 16k/16bit/单声道裸 PCM 的 base64。
+// 这样做的好处：手机端不用把 tokens.xf-yun.com 加进 socket 合法域名（原来的失败点），
+// 且星火密钥只留在服务端；通道与聊天一致，能通就是能通。
+// 入参：ArrayBuffer（裸 PCM 或 WAV）或录音临时文件路径；返回 Promise<string>。
+function recognize(bufOrPath, cuid) {
   var readBuf = (typeof bufOrPath === 'string') ? readArrayBuffer(bufOrPath) : Promise.resolve(bufOrPath);
 
   return readBuf.then(function (buf) {
-    if (!buf || buf.byteLength < 1600) return Promise.reject(new Error('录音太短，请靠近再说一次'));
+    if (!buf || !buf.byteLength) return Promise.reject(new Error('没录到声音，请按住绿色按钮再说一次'));
+    var pcm = stripWavHeader(buf);
+    if (!pcm || pcm.byteLength < 1600) return Promise.reject(new Error('录音太短，请靠近再说一次'));
 
-    // 裸 PCM：16kHz / 16bit / 单声道，服务端 input_audio_format=raw，不能带 WAV 头
-    var audioBuf = buf;
+    var secs = (pcm.byteLength / 32000).toFixed(2);
+    console.log('[asr] 上传后端识别 | PCM 字节:', pcm.byteLength, '| 约', secs + 's');
 
     return new Promise(function (resolve, reject) {
-      var socket = null;
-      var done = false;
-      var ready = false;
-      var sent = false;
-      var fullText = '';
-      var timer = null;
-
-      var fail = function (err, code) {
-        if (done) return;
-        done = true;
-        if (timer) clearTimeout(timer);
-        try { if (socket) socket.close(); } catch (e) {}
-        if (err && code) err.code = code;
-        console.log('[asr] 失败:', code, '|', (err && (err.errMsg || err.message)));
-        reject(err || new Error('识别失败'));
-      };
-      var succeed = function (text) {
-        if (done) return;
-        done = true;
-        if (timer) clearTimeout(timer);
-        try { if (socket) socket.close(); } catch (e) {}
-        resolve(text);
-      };
-
-      // 16kHz/16bit/单声道：每秒 32000 字节。按实时速率分片发送，每片 100ms（3200 字节），
-      // 间隔 100ms 发一片；过快灌入会让实时流引擎缓冲溢出、丢帧，导致识别不全或跑偏。
-      var CHUNK = 3200;
-      var total = audioBuf.byteLength;
-      var slices = [];
-      var off = 0;
-      while (off < total) {
-        var end = Math.min(off + CHUNK, total);
-        slices.push(wx.arrayBufferToBase64(audioBuf.slice(off, end)));
-        off = end;
-      }
-      console.log('[asr] 音频分片数:', slices.length, '| 总字节:', total);
-
-      var sendAudio = function () {
-        if (sent || done) return;
-        sent = true;
-        var i = 0;
-        var next = function () {
-          if (done) return;
-          if (i >= slices.length) {
-            console.log('[asr] 音频发完，发送 commit');
-            socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.commit' }) });
+      wx.request({
+        url: api.API_BASE + '/api/asr',
+        method: 'POST',
+        timeout: 30000,
+        header: { 'Content-Type': 'application/json' },
+        data: { audio: wx.arrayBufferToBase64(pcm), cuid: cuid || '' },
+        success: function (res) {
+          var d = res.data || {};
+          if (res.statusCode >= 200 && res.statusCode < 300 && d.ok) {
+            var text = String(d.text || '').trim();
+            console.log('[asr] 后端转写结果:', text);
+            if (text) resolve(text);
+            else reject(new Error('没听清，请靠近再说一次'));
             return;
           }
-          socket.send({ data: JSON.stringify({ type: 'input_audio_buffer.append', audio: slices[i] }) });
-          i += 1;
-          if (i < slices.length) setTimeout(next, 100);
-          else next();
-        };
-        next();
-      };
-
-      socket = wx.connectSocket({
-        url: cfg.ASR_WS,
-        header: { Authorization: 'Bearer ' + key },
-        fail: function (e) { console.log('[asr] connectSocket fail:', e && (e.errMsg || e)); fail(e || new Error('语音连接失败'), 'network'); }
-      });
-
-      socket.onOpen(function () {
-        console.log('[asr] ws onOpen 已连上');
-        // 兜底：若 session 事件迟迟不下发，也在短暂延迟后发送音频；正常路径由 session.updated 触发。
-        setTimeout(function () { if (!ready) sendAudio(); }, 800);
-      });
-
-      socket.onMessage(function (msg) {
-        var ev;
-        try { ev = JSON.parse(msg.data); } catch (e) { return; }
-        console.log('[asr] 收到事件:', ev && ev.type, (ev && ev.error) ? JSON.stringify(ev.error) : '');
-        if (ev.type === 'session.created') {
-          // 下发转写指令（普通话 / 方言原样保留，不翻译、不输出英文）；并显式声明音频格式 16k/16bit/单声道
-          socket.send({
-            data: JSON.stringify({
-              type: 'session.update',
-              session: {
-                model: 'spark-audio',
-                instructions: ASR_INSTRUCTIONS,
-                input_audio_format: 'raw',
-                sample_rate: 16000,
-                channels: 1,
-                bit_depth: 16
-              }
-            })
-          });
-        } else if (ev.type === 'session.updated') {
-          ready = true;
-          sendAudio();
-        } else if (ev.type === 'response.text.delta') {
-          fullText += ev.delta || '';
-        } else if (ev.type === 'response.text.done') {
-          succeed(String(ev.text || fullText || '').trim());
-        } else if (ev.type === 'response.done') {
-          if (fullText) succeed(fullText.trim());
-        } else if (ev.type === 'error') {
-          fail(new Error((ev.error && ev.error.message) || '识别失败'), 'asr');
+          var msg = d.message || ('语音识别失败 HTTP ' + res.statusCode);
+          console.log('[asr] 后端返回错误:', res.statusCode, msg);
+          var err = new Error(msg);
+          err.code = 'asr';
+          reject(err);
+        },
+        fail: function (err) {
+          var raw = (err && err.errMsg) || String(err || '');
+          console.log('[asr] 识别请求失败:', raw);
+          // 真机上最常见的是"域名不在白名单"（预览时没勾"不校验合法域名"），
+          // 把原始原因带出来，用户能一眼看出是网络还是白名单问题。
+          var e = new Error('语音服务连不上（' + raw + '）');
+          e.code = 'network';
+          reject(e);
         }
       });
-
-      socket.onError(function (e) { console.log('[asr] ws onError:', e && (e.errMsg || e)); fail(e || new Error('语音识别失败'), 'network'); });
-      socket.onClose(function (e) {
-        console.log('[asr] ws onClose:', e && (e.code || e.reason), 'wasClean=', e && e.wasClean);
-        if (fullText) succeed(fullText.trim());
-        else if (!done) fail(new Error('语音连接已断开'), 'network');
-      });
-
-      timer = setTimeout(function () {
-        if (fullText) succeed(fullText.trim());
-        else fail(new Error('识别超时，请靠近再说一次'), 'timeout');
-      }, 15000);
     });
-  }).then(function (raw) {
-    // 原始 ASR 转写先落日志，便于区分是音频/引擎听岔，还是后续纠错改坏
-    var rawText = String(raw || '').trim();
-    var secs = (audioBuf.byteLength / 32000).toFixed(2);
-    console.log('[asr] 原始转写:', rawText, '| 音频字节:', audioBuf.byteLength, '| 约', secs + 's');
-    // 实测发现：多模态对话模型直出转写已较准，二次模型纠错反而可能把正确句子脑补成另一句。
-    // 默认直接返回引擎原始转写；repairDialectSpeech 保留备用，确有方言同音错字时再按需开启。
-    return rawText;
   });
 }
 
 // ---------------- 语音播报 TTS ----------------
 // H5 用浏览器本机 speechSynthesis，小程序没有该能力。
-// 若后端配置了 TTS_URL（返回音频文件），这里下载后用 InnerAudioContext 播放；
-// 未配置则 reject('no-tts')，页面据此给用户提示，不伪造声音。
+// 音频由自家后端 /api/tts 中转（Edge 朗读合成 mp3），前端下载后用 InnerAudioContext 播放；
+// 后端合成失败则 reject，页面据此给用户提示，不伪造声音。
 var _player = null;
 
 function stopSpeak() {
@@ -369,18 +251,15 @@ function stopSpeak() {
   } catch (e) {}
 }
 
-// 返回 Promise<player>；无 TTS 端点时 reject。
+// 返回 Promise<player>；后端合成失败时 reject。
+// 音频由自家后端 /api/tts 中转，前端不接触第三方密钥。
 function speakText(text) {
   var t = String(text || '').trim();
   if (!t) return Promise.reject(new Error('empty'));
-  var ttsUrl = cfg.getTtsUrl();
-  if (!ttsUrl) return Promise.reject(new Error('no-tts'));
 
   // 数字口语化：对齐 H5 speechText，避免念成字母
   t = t.replace(/120/g, '幺二零').replace(/110/g, '幺幺零');
-  // 把要念的文本作为查询参数传给后端（地址已含 ? 则用 & 拼接）
-  var sep = ttsUrl.indexOf('?') >= 0 ? '&' : '?';
-  var url = ttsUrl + sep + 'text=' + encodeURIComponent(t);
+  var url = api.API_BASE + '/api/tts?text=' + encodeURIComponent(t);
 
   stopSpeak();
   return new Promise(function (resolve, reject) {
@@ -409,7 +288,6 @@ module.exports = {
   available: available,
   headers: headers,
   chat: chat,
-  requestChat: requestChat,
   parseCompanion: parseCompanion,
   localLevel: localLevel,
   summarizeAlert: summarizeAlert,

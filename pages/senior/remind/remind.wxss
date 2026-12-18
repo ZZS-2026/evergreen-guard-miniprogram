@@ -1,0 +1,42 @@
+.page.senior { font-size: 34rpx; }
+
+.ri-ico { width: 34rpx; height: 34rpx; display: block; }
+.btn-ico { width: 38rpx; height: 38rpx; display: block; }
+
+.rem-card {
+  background: #fff;
+  border: 1rpx solid var(--line);
+  border-left: 8rpx solid var(--orange);
+  border-radius: 26rpx;
+  padding: 28rpx 30rpx;
+  margin-bottom: 22rpx;
+  box-shadow: 0 2rpx 8rpx rgba(18, 59, 122, 0.06);
+}
+
+.rem-title {
+  margin: 16rpx 0 0;
+  font-size: 44rpx;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.rem-ops {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 26rpx;
+}
+.rem-ops .btn { flex: 1; }
+
+.done-card {
+  background: #f8fafc;
+  border: 1rpx dashed var(--line);
+  border-radius: 22rpx;
+  padding: 22rpx 26rpx;
+  margin-bottom: 18rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.done-time { color: #94a3b8; font-size: 28rpx; }
+.done-txt { font-size: 36rpx; color: #64748b; line-height: 1.5; }

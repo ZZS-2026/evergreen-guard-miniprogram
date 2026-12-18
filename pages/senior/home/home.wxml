@@ -19,14 +19,14 @@
           <view class="pill pill-navy"><image class="push-ico push-ico-light" src="/images/ic-bell-white.svg" mode="aspectFit" /><text>语音提醒</text></view>
           <text class="tiny">{{first.time}}</text>
         </view>
-        <view class="rem-content">{{first.content}}</view>
+        <view class="rem-content" bindtap="openRemind">{{first.content}}</view>
         <view class="row-line" style="margin-top:18rpx;gap:16rpx">
           <button class="btn btn-primary" bindtap="replay"><image class="btn-ico" src="/images/ic-mic-white.svg" mode="aspectFit" /><text>再听一遍</text></button>
-          <text wx:if="{{remindCount>1}}" class="tiny">今天还有 {{remindCount-1}} 条</text>
+          <text wx:if="{{remindCount>1}}" class="tiny" bindtap="openRemind">今天还有 {{remindCount-1}} 条 · 点我看全部</text>
         </view>
       </view>
-      <view wx:else class="push-card">
-        <view class="push-head"><image class="push-ico" src="/images/ic-bell.svg" mode="aspectFit" /><text>新的提醒</text><text>{{first.time}}</text></view>
+      <view wx:else class="push-card" bindtap="openRemind">
+        <view class="push-head"><image class="push-ico" src="/images/ic-bell.svg" mode="aspectFit" /><text>新的提醒</text><text>{{first.time}}</text><text class="push-more">点我看全部 ›</text></view>
         <view class="push-body">{{first.content}}</view>
         <text wx:if="{{remindCount>1}}" class="tiny">今天还有 {{remindCount-1}} 条提醒</text>
       </view>

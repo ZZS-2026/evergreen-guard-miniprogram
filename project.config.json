@@ -40,7 +40,8 @@
     "localPlugins": false,
     "disableUseStrict": false,
     "useCompilerPlugins": false,
-    "condition": false
+    "condition": false,
+    "disableSWC": false
   },
   "compileType": "miniprogram",
   "libVersion": "3.4.0",

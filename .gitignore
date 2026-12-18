@@ -5,6 +5,9 @@ project.private.config.json
 node_modules/
 package-lock.json
 
+# 后端本地数据（运行时生成，不入库）
+server/data/
+
 # 日志与临时文件
 *.log
 *.tmp

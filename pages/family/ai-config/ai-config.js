@@ -1,4 +1,5 @@
 var cfg = require('../../../utils/ai.config.js');
+var api = require('../../../utils/api.js');
 
 Page({
   data: {
@@ -14,12 +15,13 @@ Page({
   },
 
   refresh: function () {
-    this.setData({
-      online: cfg.hasChat(),
-      chatMain: !!cfg.getChatKey('zhipu'),
-      chatBackup: !!cfg.getChatKey('silicon'),
-      asr: !!cfg.getAsrKey(),
-      tts: !!cfg.getTtsUrl()
+    var self = this;
+    // 聊天主备由后端持有密钥，以后端探活结果为准；ASR 读本地配置；TTS 由后端中转固定提供
+    this.setData({ asr: !!cfg.getAsrKey(), tts: true });
+    api.request('/api/health', 'GET').then(function () {
+      self.setData({ online: true, chatMain: true, chatBackup: true });
+    }).catch(function () {
+      self.setData({ online: false, chatMain: false, chatBackup: false });
     });
   },
 

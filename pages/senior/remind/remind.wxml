@@ -1,0 +1,36 @@
+<view class="page senior">
+  <block wx:if="{{!s}}">
+    <view class="empty">这台设备还没有绑定老人，请让家属先绑定</view>
+  </block>
+
+  <block wx:if="{{s}}">
+    <view class="sec-head">
+      <view>今天的提醒</view>
+      <text class="pill pill-orange" style="margin-left:auto">共 {{list.length}} 条</text>
+    </view>
+
+    <view wx:if="{{!list.length}}" class="empty">今天的提醒都完成了，您可以歇一歇</view>
+
+    <view wx:for="{{list}}" wx:key="id" class="rem-card">
+      <view class="row-line">
+        <view class="pill pill-navy"><image class="ri-ico" src="/images/ic-bell-white.svg" mode="aspectFit" /><text>{{item.time}}</text></view>
+      </view>
+      <view class="rem-title">{{item.content}}</view>
+      <view class="rem-ops">
+        <button class="btn btn-primary" data-i="{{index}}" bindtap="speak"><image class="btn-ico" src="/images/ic-mic-white.svg" mode="aspectFit" /><text>听一遍</text></button>
+        <button class="btn btn-outline" data-i="{{index}}" bindtap="finish">我做到了</button>
+      </view>
+    </view>
+
+    <block wx:if="{{done.length}}">
+      <view class="sec-head">
+        <view>已经完成的</view>
+        <text class="pill pill-gray" style="margin-left:auto">共 {{done.length}} 条</text>
+      </view>
+      <view wx:for="{{done}}" wx:key="id" class="done-card">
+        <text class="done-time">{{item.time}}</text>
+        <text class="done-txt">{{item.content}}</text>
+      </view>
+    </block>
+  </block>
+</view>

@@ -30,10 +30,10 @@
       </view>
       <view class="cfg-row">
         <view>
-          <view class="cfg-name">语音播报 TTS 接口</view>
-          <view class="cfg-sub">可选，未启用时仅展示文字</view>
+          <view class="cfg-name">语音播报 · Edge 朗读</view>
+          <view class="cfg-sub">语音合成播报（后端中转，免费女声）</view>
         </view>
-        <text class="pill {{tts ? 'pill-blue' : 'pill-gray'}}">{{tts ? '已配置' : '未启用'}}</text>
+        <text class="pill {{tts ? 'pill-blue' : 'pill-gray'}}">{{tts ? '已启用' : '未启用'}}</text>
       </view>
     </view>
 

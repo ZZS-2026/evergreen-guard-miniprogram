@@ -9,6 +9,11 @@ App({
   onLaunch: function () {
     this.globalData.db = store.loadDB();
     this.globalData.session = store.getSession();
+    // 启动后从后端拉取最新数据覆盖本地；后端不可用时保留本地离线数据
+    var self = this;
+    store.pullFromServer(function (db) {
+      if (db) self.globalData.db = db;
+    });
   },
 
   // 供页面重新读取本地数据
