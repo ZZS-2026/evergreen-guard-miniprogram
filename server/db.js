@@ -312,14 +312,20 @@ async function mysqlSave(db) {
       if (list.length) {
         var fields = Object.keys(c.cols);
         var colSql = fields.map(function (f) { return '`' + colName(c, f) + '`'; }).join(',');
-        var placeholders = fields.map(function () { return '?'; }).join(',');
-        var sql = 'INSERT INTO `' + c.table + '` (' + colSql + ',`payload`) VALUES (' +
-          placeholders + ',?)';
-        var values = list.map(function (item) {
-          return fields.map(function (f) { return colValue(c, f, item[f]); })
-            .concat([JSON.stringify(item)]);
-        });
-        await conn.query(sql, values);
+        var marks = fields.map(function () { return '?'; }).join(',');
+        var sql = 'INSERT INTO `' + c.table + '` (' + colSql + ',`payload`) VALUES (' + marks + ',?)';
+        // 逐行写入（一次一行，扁平参数最稳，避免批量占位符解析差异）
+        for (var r = 0; r < list.length; r++) {
+          var item = list[r] || {};
+          var row = fields.map(function (f) { return colValue(c, f, item[f]); });
+          row.push(JSON.stringify(item));
+          try {
+            await conn.query(sql, row);
+          } catch (e) {
+            console.log('[db] 写表失败 ' + c.table + '：' + (e && e.message) + ' | SQL=' + sql);
+            throw e;
+          }
+        }
       }
     }
     for (var k = 0; k < KV_KEYS.length; k++) {
